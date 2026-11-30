@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-Build native iOS and Android apps in Rust. Erosion renders your screens with UIKit on iOS and Android Views on Android.
+Build native iOS and Android apps in Rust. Erosion renders your screens with UIKit on iOS and Android Views on Android. [Demo video](https://www.youtube.com/shorts/UTgffNSvUn4)
 
 [![Field Catch on iPhone shows a kick aimed across the map. On Android, Falling Blocks shows a game in progress, and Controls Gallery shows a live price chart, 3D terrain, a video player, and a carousel.](website/docs/assets/sample-montage.webp)](https://fwaris.github.io/erosion-site/samples.html)
 

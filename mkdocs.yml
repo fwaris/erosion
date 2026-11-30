@@ -1,4 +1,6 @@
 site_name: Erosion
+repo_url: https://github.com/fwaris/erosion
+repo_name: fwaris/erosion
 site_url: !ENV CI_PAGES_URL
 site_description: Use Erosion to build native iOS and Android screens, state, and navigation in Rust.
 docs_dir: website/docs
@@ -9,6 +11,8 @@ theme:
   custom_dir: website/theme
   favicon: assets/brand/erosion-mark.svg
   logo: assets/brand/erosion-mark.svg
+  icon:
+    repo: fontawesome/brands/github
   font: false
   features:
     - navigation.sections

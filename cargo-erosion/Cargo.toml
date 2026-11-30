@@ -1,0 +1,10 @@
+[package]
+name = "cargo-erosion"
+version.workspace = true
+edition = "2021"
+repository.workspace = true
+license.workspace = true
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+tempfile = "=3.27.0"

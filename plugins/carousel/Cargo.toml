@@ -1,0 +1,32 @@
+[package]
+name = "erosion-carousel"
+version.workspace = true
+edition = "2021"
+license.workspace = true
+
+[dependencies]
+erosion-ui = { path = "../../framework" }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+
+[build-dependencies]
+erosion-build = { path = "../../build-tool" }
+
+[package.metadata.erosion.plugin]
+version = 1
+id = "dev.erosion.carousel"
+android = { sources = "android" }
+ios = { sources = "ios" }
+
+# --8<-- [start:contract]
+[[package.metadata.erosion.plugin.controls]]
+name = "carousel"
+version = 1
+children = true
+android = "dev.erosion.carousel.CarouselPlugin"
+ios = "CarouselPlugin"
+[package.metadata.erosion.plugin.controls.props]
+selected = "string?"
+[package.metadata.erosion.plugin.controls.events]
+SelectionChanged = "string"
+# --8<-- [end:contract]

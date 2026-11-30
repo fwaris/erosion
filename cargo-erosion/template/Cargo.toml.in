@@ -1,0 +1,18 @@
+[package]
+name = "@PACKAGE@"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[lib]
+crate-type = ["rlib", "staticlib"]
+
+[dependencies]
+erosion-ui = { git = "@URL@", rev = "@REV@" }
+
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+erosion-native-host = { git = "@URL@", rev = "@REV@" }
+
+[dev-dependencies]
+erosion-build = { git = "@URL@", rev = "@REV@" }

@@ -1,0 +1,5 @@
+MRUST_CAPABILITIES = maps location rtc tilt clipboard
+MRUST_MAP_STYLE = field-map.json
+MRUST_LOCATION_USAGE = Share your position with your partner while catching.
+MRUST_MIC_USAGE = Talk to your Field Catch partner.
+MRUST_CAMERA_USAGE = Show your video to your Field Catch partner.

@@ -1,0 +1,20 @@
+.erosion-compact-nav {display:none}
+@media screen and (min-width:44em) and (max-width:76.234375em) {
+  .erosion-compact-nav {
+    display:block;
+    position:sticky;
+    top:3rem;
+    align-self:flex-start;
+    flex:0 0 10rem;
+    max-height:calc(100vh - 3rem);
+    overflow-y:auto;
+    padding:.75rem;
+    font-size:.72rem;
+  }
+  .erosion-compact-nav ul {list-style:none;margin:0;padding:0}
+  .erosion-compact-nav ul ul {padding-left:.5rem}
+  .erosion-compact-nav a,.erosion-compact-nav strong {display:block;padding:.24rem}
+  .erosion-compact-nav a:is(:hover,:focus-visible,[aria-current]) {color:var(--rust);text-decoration:underline}
+  .md-header label[for="__drawer"] {display:none}
+  .erosion-home .erosion-hero,.erosion-home .erosion-build {grid-template-columns:1fr;padding:1.5rem;gap:1rem}
+}

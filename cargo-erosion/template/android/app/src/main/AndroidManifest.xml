@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application android:supportsRtl="true" android:label="@string/app_name" android:theme="@android:style/Theme.Material.Light">
+    <meta-data android:name="rust.app" android:value="app-@PACKAGE@" />
+    <activity android:name="dev.erosion.host.ErosionActivity" android:exported="true"
+        android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|uiMode"
+        android:windowSoftInputMode="adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

@@ -1,0 +1,16 @@
+[package]
+name = "erosion-battery-monitor"
+version.workspace = true
+edition = "2021"
+license.workspace = true
+
+[package.metadata.erosion.plugin]
+version = 1
+id = "dev.erosion.battery"
+android = { sources = "android", entry = "dev.erosion.battery.BatteryMonitor" }
+ios = { sources = "ios", entry = "BatteryMonitor" }
+
+[dependencies]
+erosion-ui = { path = "../../framework" }
+serde_json = "=1.0.154"
+serde = { version = "=1.0.229", features = ["derive"] }

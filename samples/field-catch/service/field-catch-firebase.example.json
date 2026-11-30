@@ -1,0 +1,6 @@
+{
+  "projectId": "YOUR_PROJECT_ID",
+  "webApiKey": "YOUR_FIREBASE_WEB_API_KEY",
+  "databaseUrl": "https://YOUR_DATABASE_HOST",
+  "localEndpoint": ""
+}

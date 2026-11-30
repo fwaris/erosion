@@ -1,0 +1,45 @@
+[package]
+name = "erosion-webview"
+version.workspace = true
+edition = "2021"
+license.workspace = true
+
+[dependencies]
+erosion-ui = { path = "../../framework" }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+
+[build-dependencies]
+erosion-build = { path = "../../build-tool" }
+
+[package.metadata.erosion.plugin]
+version = 1
+id = "dev.erosion.webview"
+android = { sources = "android" }
+ios = { sources = "ios" }
+
+[[package.metadata.erosion.plugin.controls]]
+name = "webview"
+version = 1
+children = false
+android = "dev.erosion.webview.WebviewPlugin"
+ios = "WebviewPlugin"
+[package.metadata.erosion.plugin.controls.props]
+page = "Page"
+origins = "string[]"
+[package.metadata.erosion.plugin.controls.events]
+Loaded = "LoadedPage"
+LoadFailed = "LoadFailure"
+Blocked = "BlockedPage"
+
+[package.metadata.erosion.plugin.controls.records.Page]
+kind = "ContentKind"
+value = "string"
+[package.metadata.erosion.plugin.controls.enums]
+ContentKind = ["Html", "Https"]
+[package.metadata.erosion.plugin.controls.records.LoadedPage]
+url = "string"
+[package.metadata.erosion.plugin.controls.records.LoadFailure]
+reason = "string"
+[package.metadata.erosion.plugin.controls.records.BlockedPage]
+url = "string"

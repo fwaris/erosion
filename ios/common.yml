@@ -1,0 +1,30 @@
+options:
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    "ARCHS[sdk=iphonesimulator*]": arm64
+    SWIFT_VERSION: "5.0"
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: "0.1"
+targetTemplates:
+  DeviceCapabilities:
+    preBuildScripts:
+      - name: Validate device capabilities
+        basedOnDependencyAnalysis: false
+        script: |
+          set -eu
+          for capability in ${MRUST_CAPABILITIES:-}; do
+            case "$capability" in
+              camera) : "${MRUST_CAMERA_USAGE:?Camera usage description required}" ;;
+              audio) : "${MRUST_MIC_USAGE:?Microphone usage description required}" ;;
+              location) : "${MRUST_LOCATION_USAGE:?Location usage description required}" ;;
+              secure|biometrics) : "${MRUST_FACE_USAGE:?Face ID usage description required}" ;;
+              maps) : "${MRUST_MAP_STYLE:?Android map style required}" ;;
+              files|photos|share|clipboard|haptic|rtc|tilt) ;;
+              *) echo "Unknown device capability $capability" >&2; exit 1 ;;
+            esac
+          done

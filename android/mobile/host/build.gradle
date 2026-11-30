@@ -1,0 +1,13 @@
+plugins { id 'com.android.library' }
+
+android {
+    namespace 'dev.erosion.host'
+    compileSdk 35
+    buildToolsVersion "36.0.0"
+    defaultConfig { minSdk 28 }
+    sourceSets.main {
+        java.srcDirs = ['../../src']
+        manifest.srcFile 'src/main/AndroidManifest.xml'
+    }
+}
+

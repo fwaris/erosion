@@ -1,0 +1,14 @@
+[package]
+license.workspace = true
+repository.workspace = true
+name = "erosion-native-host"
+version.workspace = true
+edition = "2021"
+
+[dependencies]
+erosion-ui = { path = "../framework" }
+serde_json = "=1.0.154"
+
+[dev-dependencies]
+task-editor-fixture = { path = "../tests/fixtures/task-editor" }
+tempfile = "=3.27.0"

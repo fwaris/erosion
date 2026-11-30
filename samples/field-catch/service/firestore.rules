@@ -1,0 +1,7 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // Only the callable service accesses room records, after checking membership.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

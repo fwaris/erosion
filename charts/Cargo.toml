@@ -1,0 +1,13 @@
+[package]
+name = "erosion-charts"
+version.workspace = true
+edition = "2021"
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+erosion-ui = { path = "../framework" }
+plotters = { version = "0.3.7", default-features = false, features = ["all_series", "all_elements", "bitmap_backend"] }
+plotters-backend = "0.3.7"
+png = "0.18"
+base64 = "0.22"

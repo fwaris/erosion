@@ -1,0 +1,46 @@
+site_name: Erosion
+site_url: !ENV CI_PAGES_URL
+site_description: Use Erosion to build native iOS and Android screens, state, and navigation in Rust.
+docs_dir: website/docs
+site_dir: public
+use_directory_urls: false
+theme:
+  name: material
+  custom_dir: website/theme
+  favicon: assets/brand/erosion-mark.svg
+  logo: assets/brand/erosion-mark.svg
+  font: false
+  features:
+    - navigation.sections
+    - content.code.copy
+plugins:
+  - search
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ['.']
+      check_paths: true
+extra_css:
+  - assets/brand/palette.css
+  - assets/erosion.css
+  - assets/sidebar.css
+nav:
+  - Home: index.md
+  - Documentation:
+      - Getting started: getting-started.md
+      - Screens and state: screens.md
+      - Layout and styling: styling.md
+      - Charts with Plotters: charts.md
+      - Navigation and effects: navigation.md
+      - Device capabilities: devices.md
+      - Native plugins: native-plugins.md
+      - Plugin controls: plugin-controls.md
+      - Sample applications: samples.md
+  - Brand kit: brand.md
+  - Field Catch support: field-catch-support.md
+  - Field Catch privacy policy: field-catch-privacy.md
+  - Field Catch player terms: field-catch-eula.md

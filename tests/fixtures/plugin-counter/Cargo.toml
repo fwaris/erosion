@@ -1,0 +1,39 @@
+[package]
+name = "erosion-control-fixture"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+erosion-ui = { path = "../../../framework" }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+
+[build-dependencies]
+erosion-build = { path = "../../../build-tool" }
+
+[package.metadata.erosion.plugin]
+id = "dev.erosion.fixture"
+version = 1
+android = { sources = "android", entry = "dev.erosion.fixture.Fixture" }
+ios = { sources = "ios", entry = "TestFixture" }
+
+[[package.metadata.erosion.plugin.controls]]
+name = "fixture"
+version = 1
+children = false
+android = "dev.erosion.fixture.Fixture"
+ios = "TestFixture"
+[package.metadata.erosion.plugin.controls.props]
+count = "i32"
+history = "Reading[]"
+[package.metadata.erosion.plugin.controls.records.Reading]
+timestamp = "i64"
+fraction = "f32?"
+amount = "f64"
+ready = "bool"
+state = "Status"
+[package.metadata.erosion.plugin.controls.enums]
+Status = ["New", "Seen"]
+[package.metadata.erosion.plugin.controls.events]
+Chosen = "Reading"

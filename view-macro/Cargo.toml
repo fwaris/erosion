@@ -1,0 +1,14 @@
+[package]
+name = "erosion-view-macro"
+version.workspace = true
+edition = "2021"
+license.workspace = true
+repository.workspace = true
+
+[lib]
+proc-macro = true
+
+[dependencies]
+syn = { version = "3", features = ["full", "visit"] }
+quote = "1"
+proc-macro2 = "1"

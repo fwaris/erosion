@@ -1,0 +1,83 @@
+{% extends "main.html" %}
+{% block htmltitle %}<title>{{ config.site_name }} · Native mobile UI in Rust</title>{% endblock %}
+{% block extrahead %}
+  {{ super() }}
+  <meta property="og:title" content="Erosion · Native mobile UI in Rust">
+  <meta property="og:description" content="{{ config.site_description }}">
+  <meta property="og:type" content="website">
+  {% if config.site_url %}
+    <meta property="og:image" content="{{ config.site_url.rstrip('/') }}/assets/brand/erosion-social.png">
+    <meta property="og:image:alt" content="Erosion. Build native mobile apps in Rust.">
+    <meta name="twitter:card" content="summary_large_image">
+  {% endif %}
+{% endblock %}
+{% block container %}
+<article class="erosion-home" data-md-component="content">
+  <section class="erosion-hero">
+    <div class="erosion-intro">
+      <img class="erosion-wordmark" src="{{ 'assets/brand/erosion-logo-light.svg' | url }}" alt="Erosion">
+      <h1>Build native mobile apps <br><span class="erosion-language"><em>in Rust.</em><img src="{{ 'assets/brand/rust-logo.svg' | url }}" alt=""></span></h1>
+      <p class="erosion-lede">Write a screen once in Rust. Erosion renders it with UIKit on iPhone and Android Views on Android. Your app lives in its own repository, with its own model, controls, and rules.</p>
+      <div class="erosion-actions"><a class="erosion-primary" href="{{ 'getting-started.html' | url }}">Create an app <span aria-hidden="true">↗</span></a><a href="{{ 'samples.html' | url }}">Explore the samples <span aria-hidden="true">→</span></a><a href="#live-charts">See live charts <span aria-hidden="true">↓</span></a></div>
+    </div>
+    <figure class="erosion-preview">
+      <div class="erosion-stage"><div class="erosion-handset"><img id="erosion-screen" src="{{ 'assets/gallery-layout.webp' | url }}" alt="Controls Gallery on Android showing rows, columns, wrapping, and overlapping panels"></div></div>
+      <figcaption>
+        <span class="erosion-caption">Sample apps</span>
+        <div class="erosion-choices" aria-label="Choose a sample screenshot" role="group">
+        {% for label, file, alt in [('Controls Gallery','gallery-layout','Controls Gallery showing rows, columns, wrapping, and overlapping panels'),('Falling Blocks','blocks-game','Falling Blocks with a green piece above the board'),('Field Catch','field-catch-aim','Field Catch on iPhone with the aiming puck and kick guide on the map')] %}
+          <button type="button" aria-pressed="{{ 'true' if loop.first else 'false' }}" data-image="{{ ('assets/' ~ file ~ '.webp') | url }}" data-alt="{{ alt }}">{{ label }}</button>
+        {% endfor %}
+        </div>
+        <label class="erosion-exhibits">Gallery exhibit
+          <select id="erosion-exhibit">
+          {% for label, file, alt in [
+            ('Layout','layout','Colored panels demonstrating rows, columns, wrapping, and an overlay'),
+            ('3D surface · Terrain elevation','terrain','Static charts showing a 3D terrain surface with a 25-metre peak below a temperature box plot'),
+            ('Inputs & form state','inputs','An editable form with a switch, date picker, slider, and progress indicator'),
+            ('Keyed collections','collections','A selected row in a list with insert, delete, and reorder controls'),
+            ('Motion & navigation','motion','The reordered controls and tilted card after an animation'),
+            ('Drawing surface','drawing','Touch strokes on the Gallery drawing canvas'),
+            ('Video surface','video','A native video player with playback controls'),
+            ('Device utilities','utilities','Clipboard round-trip result above haptics, authentication, and secure storage')
+          ] %}
+            <option value="{{ ('assets/gallery-' ~ file ~ '.webp') | url }}" data-alt="{{ alt }}">{{ label }}</option>
+          {% endfor %}
+          </select>
+        </label>
+      </figcaption>
+    </figure>
+  </section>
+  <section class="erosion-build erosion-chart-feature" aria-labelledby="live-charts">
+    <div><h2 id="live-charts">Live charts with Plotters</h2>
+      <p>Watch Live Monitor plot a simulated stock price on Android. Each quote adds a point to the line. In the app, tap the plot to inspect a price while the next quotes come in.</p>
+      <p>The Gallery also draws rainfall, wind speeds and temperature ranges in 14 static examples. Each uses ordinary Plotters code inside an Erosion canvas.</p>
+      <a class="erosion-link" href="{{ 'charts.html' | url }}">Build a chart with Plotters →</a>
+    </div>
+    <figure class="erosion-chart-demo">
+      <img id="chart-demo" src="{{ 'assets/gallery-live-chart-poster.png' | url }}" data-animation="{{ 'assets/gallery-live-chart.gif' | url }}" width="640" height="546" alt="ALDR price history with a time axis, price range and latest quote">
+      <figcaption>Live Monitor on Android <button id="chart-playback" type="button" hidden>Play animation</button><noscript><a href="{{ 'assets/gallery-live-chart.gif' | url }}">Play GIF</a></noscript></figcaption>
+    </figure>
+  </section>
+  <section class="erosion-build">
+    <div><h2>From a tap to a screen update</h2>
+    <p>Tap Increment and the host sends the press to Rust. Erosion resolves the button’s binding to <code>Msg::Increment</code>. Your update function changes the count, and the host displays the new value.</p>
+    <a class="erosion-link" href="{{ 'screens.html' | url }}">Read the screen guide →</a></div>
+    <figure class="erosion-runtime" aria-label="How a Rust screen reaches both platforms">
+      <div><strong>Your Rust app</strong><span>Model · update · view</span></div>
+      <p>↓ screen description</p>
+      <div><strong>Erosion runtime</strong><span>Control bindings and screen changes</span></div>
+      <p>↓ native rendering</p>
+      <div class="erosion-hosts"><strong>UIKit<small>iOS</small></strong><strong>Android Views<small>Android</small></strong></div>
+    </figure>
+  </section>
+  <section class="erosion-guides" aria-labelledby="guides"><h2 id="guides">Inside the framework</h2><div>
+    <a href="{{ 'styling.html' | url }}"><span>Layout &amp; styling ↗</span><p>Wrap controls, adapt to wider screens, and share light and dark themes.</p></a>
+    <a href="{{ 'navigation.html' | url }}"><span>Routes &amp; effects ↗</span><p>Follow an editor draft through Save and Back, then see how a Rust worker updates a live dashboard.</p></a>
+    <a href="{{ 'native-plugins.html' | url }}"><span>Native plugins ↗</span><p>Pick a contact, watch the battery, or embed a carousel with Rust buttons inside its slides. See how a Cargo package supplies each native implementation.</p></a>
+    <a href="{{ 'devices.html' | url }}"><span>Device capabilities ↗</span><p>Capture photos, record memos, and put saved places on an interactive map.</p></a>
+  </div></section>
+  <footer class="erosion-brand-footer"><a href="{{ 'brand.html' | url }}">Erosion brand kit ↗</a> · <a href="{{ 'field-catch-privacy.html' | url }}">Field Catch privacy policy</a> · <a href="{{ 'field-catch-eula.html' | url }}">Field Catch player terms</a> · <a href="{{ 'field-catch-support.html' | url }}">Field Catch support</a></footer>
+</article>
+<script src="{{ 'assets/preview.js' | url }}" defer></script>
+{% endblock %}

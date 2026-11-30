@@ -1,0 +1,18 @@
+[package]
+license.workspace = true
+repository.workspace = true
+name = "sample-field-catch"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["rlib", "staticlib"]
+
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+erosion-native-host = { path = "../../native-host" }
+
+[dependencies]
+bip39 = { version = "=2.2.2", default-features = false }
+erosion-ui = { path = "../../framework" }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"

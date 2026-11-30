@@ -1,0 +1,40 @@
+name: App
+options:
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  App:
+    type: application
+    platform: iOS
+    sources:
+      - generated/App-plugins
+      - generated/framework/ios/Host
+      - Assets.xcassets
+    dependencies:
+      - framework: generated/App.xcframework
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: @ID@
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: generated/framework/native-host/ErosionBridge.h
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: "0.1"
+    info:
+      path: generated/App-Info.plist
+      properties:
+        CFBundleDisplayName: @YAML_NAME@
+        RustApp: "app-@PACKAGE@"
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: "$(PRODUCT_MODULE_NAME).AppScene"
+schemes:
+  App:
+    build:
+      targets:
+        App: all

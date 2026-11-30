@@ -1,0 +1,32 @@
+[package]
+license.workspace = true
+repository.workspace = true
+name = "sample-gallery"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["rlib", "staticlib"]
+
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+erosion-native-host = { path = "../../native-host" }
+
+[package.metadata.erosion]
+plugins = ["erosion-contact-picker", "erosion-battery-monitor", "erosion-carousel", "erosion-webview"]
+
+[features]
+default = ["charts"]
+charts = ["dep:erosion-charts"]
+
+[dependencies]
+erosion-carousel = { path = "../../plugins/carousel" }
+erosion-webview = { path = "../../plugins/webview" }
+erosion-battery-monitor = { path = "../../plugins/battery-monitor" }
+erosion-contact-picker = { path = "../../plugins/contact-picker" }
+erosion-charts = { path = "../../charts", optional = true }
+erosion-ui = { path = "../../framework" }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+
+[dev-dependencies]
+tempfile = "=3.27.0"

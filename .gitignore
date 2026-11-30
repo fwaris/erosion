@@ -1,0 +1,53 @@
+# Workspace-local toolchains, test captures, and build output
+/.tools/
+target/
+build/
+/public/
+
+# Android SDK, Gradle, and native build intermediates
+/android/mobile/local.properties
+.gradle/
+.cxx/
+.externalNativeBuild/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Generated XcodeGen project, derived data, and per-user Xcode state
+/ios/*.xcodeproj/
+/ios/generated/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcresult/
+*.xcarchive/
+*.ipa
+*.p12
+*.mobileprovision
+
+# Local JavaScript and Firebase tooling
+node_modules/
+.firebase/
+firebase-debug*.log
+*-debug.log
+.env
+.env.*
+!.env.example
+!.env.template
+.secret.local
+
+# Python environments and caches used by docs and test scripts
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local IDE settings and desktop metadata
+/.vscode/settings.json
+.idea/
+.vs/
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini

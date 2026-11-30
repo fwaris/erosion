@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block site_nav %}
+  {{ super() }}
+  {% if nav and (not page or "navigation" not in (page.meta.hide | default([]))) %}
+    <nav class="erosion-compact-nav" aria-label="Site navigation">
+      <ul>
+        {% for item in nav recursive %}
+          <li>
+            {% if item.children %}
+              <strong>{{ item.title }}</strong>
+              <ul>{{ loop(item.children) }}</ul>
+            {% else %}
+              <a href="{{ item.url | url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+{% endblock %}

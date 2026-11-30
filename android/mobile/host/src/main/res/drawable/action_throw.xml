@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="30dp" android:height="30dp"
+    android:viewportWidth="30" android:viewportHeight="30">
+    <!-- A raised boot striking a ball. The gap keeps the two silhouettes legible. -->
+    <path android:fillColor="#ffffff"
+        android:pathData="M2,5 L8,3 L12,14 L15,17 L19,16 Q21,16 21,18 Q21,20 18,21 L12,24 Q10,25 8,23 L5,19 L7,17 Z"/>
+    <path android:strokeColor="#ffffff" android:strokeWidth="2" android:fillColor="#00000000"
+        android:pathData="M22.5,3.5 a5,5 0,1 1,0,10 a5,5 0,1 1,0,-10 Z"/>
+    <path android:fillColor="#ffffff"
+        android:pathData="M22.5,6 L25,8 L24,10.5 L21,10.5 L20,8 Z"/>
+</vector>

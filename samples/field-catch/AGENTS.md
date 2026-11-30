@@ -1,0 +1,7 @@
+# Field Catch signaling
+
+Builds select Firebase when the build account has `~/.config/erosion/field-catch-firebase.json` and local signaling otherwise. For local signaling, start `cargo run --locked -p field-catch-broker` from the repository root. For an Android emulator or USB-connected Pixel, forward `tcp:8787` with `adb reverse`. For a physical iPhone, use the LAN endpoint via `FIELD_CATCH_DEVICE_BROKER` as described in the [sample README](README.md). Both apps must reach the same broker.
+
+Use `FIELD_CATCH_BROKER=local` or `FIELD_CATCH_BROKER=firebase` for an explicit override. For Firebase builds, the build account must have `~/.config/erosion/field-catch-firebase.json` on each build machine, including the paired Mac. Use the [configuration template](service/field-catch-firebase.example.json) and follow the README for Spark setup. Keep project configuration outside the checkout. In logs and chat, report only the selected broker and test outcome. Use a dedicated project before publishing `service/database.rules.json`.
+
+Test creation and joining on the same broker first. For cellular verification, build and install both apps in Firebase mode, leave any old Field, turn off Wi-Fi on the Pixel, and join a fresh Field from the iPhone. Reaching Turn 1 on both phones confirms that signaling and the direct WebRTC data channel worked. A valid invite followed by a stall at Connecting calls for checking the peer network path. Keep STUN-only unless the user requests relay support.

@@ -1,0 +1,15 @@
+[package]
+name = "erosion-contact-picker"
+version.workspace = true
+edition = "2021"
+license.workspace = true
+
+[package.metadata.erosion.plugin]
+version = 1
+id = "dev.erosion.contacts"
+android = { sources = "android", entry = "dev.erosion.contacts.ContactPicker" }
+ios = { sources = "ios", entry = "ContactPicker" }
+
+[dependencies]
+erosion-ui = { path = "../../framework" }
+serde_json = "=1.0.154"

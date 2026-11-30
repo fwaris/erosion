@@ -1,0 +1,2 @@
+MRUST_CAPABILITIES = secure biometrics clipboard haptic
+MRUST_FACE_USAGE = Authenticate to unlock the Gallery sample.

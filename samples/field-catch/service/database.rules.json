@@ -1,0 +1,56 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "fields": {
+      "$code": {
+        ".read": "auth != null && data.child('expires').val() > now && (data.child('host').val() === auth.uid || data.child('guest').val() === auth.uid)",
+        ".write": "auth != null && $code.matches(/^[A-HJ-NP-Z2-9]{8}$/) && ((!data.exists() && newData.child('host').val() === auth.uid) || (!newData.exists() && data.child('expires').val() <= now && data.child('host').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['host','expires'])",
+        "host": {
+          ".validate": "newData.isString() && (data.exists() ? newData.val() === data.val() : newData.val() === auth.uid)"
+        },
+        "expires": {
+          ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : (newData.val() > now + 3300000 && newData.val() <= now + 3900000))"
+        },
+        "guest": {
+          ".write": "auth != null && !data.exists() && data.parent().child('expires').val() > now && data.parent().child('host').val() !== auth.uid && newData.val() === auth.uid",
+          ".validate": "data.parent().child('host').exists() && newData.isString() && newData.val() === auth.uid"
+        },
+        "host_signals": {
+          "$slot": {
+            ".write": "auth != null && $slot.matches(/^s(00[1-9]|0[1-9][0-9]|1[01][0-9]|12[0-9])$/) && !data.exists() && newData.exists() && data.parent().parent().child('expires').val() > now && data.parent().parent().child('host').val() === auth.uid",
+            ".validate": "data.parent().parent().child('host').val() === auth.uid && newData.hasChildren(['type','body'])",
+            "type": {
+              ".validate": "newData.val() === 'offer' || newData.val() === 'candidate' || newData.val() === 'leave'"
+            },
+            "body": {
+              ".validate": "newData.isString() && newData.val().length <= 16384"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "guest_signals": {
+          "$slot": {
+            ".write": "auth != null && $slot.matches(/^s(00[1-9]|0[1-9][0-9]|1[01][0-9]|12[0-9])$/) && !data.exists() && newData.exists() && data.parent().parent().child('expires').val() > now && data.parent().parent().child('guest').val() === auth.uid",
+            ".validate": "data.parent().parent().child('guest').val() === auth.uid && newData.hasChildren(['type','body'])",
+            "type": {
+              ".validate": "newData.val() === 'answer' || newData.val() === 'candidate' || newData.val() === 'leave'"
+            },
+            "body": {
+              ".validate": "newData.isString() && newData.val().length <= 16384"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

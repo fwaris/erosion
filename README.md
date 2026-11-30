@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-Build native iOS and Android apps in Rust. Erosion renders your screens with UIKit on iOS and Android Views on Android. [Demo video](https://www.youtube.com/shorts/UTgffNSvUn4)
+Build native iOS and Android apps in Rust. Erosion renders your screens with UIKit on iOS and Android Views on Android. [See this demo video for a variety of native mobile features used via Erosion](https://www.youtube.com/shorts/UTgffNSvUn4)
 
 [![Field Catch on iPhone shows a kick aimed across the map. On Android, Falling Blocks shows a game in progress, and Controls Gallery shows a live price chart, 3D terrain, a video player, and a carousel.](website/docs/assets/sample-montage.webp)](https://fwaris.github.io/erosion-site/samples.html)
 
@@ -27,7 +27,7 @@ cd counter
 
 ### 2. Put two buttons on the screen
 
-The starter has one button. In `src/lib.rs`, replace everything above `#[cfg(test)]` with the code below. Each button sends a message to `update`, and `view` displays the new count. The `row` places the buttons side by side.
+The starter has one button. In `src/lib.rs`, replace everything above `#[cfg(test)]` with the code below. Each button sends a message to `update`, and `view` displays the new count. The `row` places the buttons side by side. Note: This style of [functional-reactive UI programming](https://en.wikipedia.org/wiki/Functional_reactive_programming) is heavily borrowed from [F#/Elmish](https://elmish.github.io/elmish/).
 
 ```rust
 use erosion_ui::{

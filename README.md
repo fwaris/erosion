@@ -27,7 +27,7 @@ cd counter
 
 ### 2. Put two buttons on the screen
 
-The starter has one button. In `src/lib.rs`, replace everything above `#[cfg(test)]` with the code below. Each button sends a message to `update`, and `view` displays the new count. The `row` places the buttons side by side. Note: This style of [functional-reactive UI programming](https://en.wikipedia.org/wiki/Functional_reactive_programming) is heavily influenced by [F# Elmish framework](https://elmish.github.io/elmish/).
+The starter has one button. In `src/lib.rs`, replace everything above `#[cfg(test)]` with the code below. Each button sends a message to `update`, and `view` displays the new count. The `row` places the buttons side by side. Note: This style of [functional-reactive UI programming](https://en.wikipedia.org/wiki/Functional_reactive_programming) is heavily influenced by the [F# Elmish framework](https://elmish.github.io/elmish/).
 
 ```rust
 use erosion_ui::{
@@ -81,7 +81,5 @@ From the `counter` directory, run `cargo test --locked`, then launch the app:
 | Android phone or emulator from Windows PowerShell | `./scripts/run-android.ps1` |
 | Android phone or emulator from macOS | `bash scripts/run-android.sh` |
 | Booted iPhone simulator from macOS | `bash scripts/run-ios.sh` |
-
-Tap **Decrement** to go from 0 to −1, then **Increment** to return to 0.
 
 For device selection, iPhone signing, and the rest of the framework, see the [Erosion documentation](https://fwaris.github.io/erosion-site/).

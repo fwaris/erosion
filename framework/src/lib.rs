@@ -44,6 +44,8 @@ pub struct ToolbarAction {
     pub label: &'static str,
     pub icon: &'static str,
     pub enabled: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hint: Option<design::Bubble>,
 }
 
 #[derive(Serialize, PartialEq)]

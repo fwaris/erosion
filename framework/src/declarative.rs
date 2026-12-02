@@ -30,7 +30,7 @@ pub struct Submit;
 pub struct Container;
 pub struct Leaf;
 pub struct Native;
-pub use crate::{canvas::Canvas, map::Map};
+pub use crate::{canvas::Canvas, design::Bubble, map::Map};
 pub struct Toggle;
 pub fn toggle<M>(key: &str, label: &str, checked: bool) -> ViewNode<M, Toggle> {
     typed(
@@ -589,9 +589,15 @@ pub fn toolbar_item(key: &'static str, label: &'static str, icon: &'static str) 
         label,
         icon,
         enabled: true,
+        hint: None,
     })
 }
 impl ToolbarButton {
+    /// Displays a passive callout beneath this action while the app supplies a hint.
+    pub fn hint(mut self, hint: Option<Bubble>) -> Self {
+        self.0.hint = hint.filter(|bubble| !bubble.text.is_empty());
+        self
+    }
     pub fn enabled(mut self, enabled: bool) -> Self {
         self.0.enabled = enabled;
         self

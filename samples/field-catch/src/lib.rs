@@ -153,6 +153,7 @@ struct Model {
     game: Match,
     field_rules: physics::Rules,
     terms_accepted: bool,
+    rules_opened: bool,
     score_feedback: u64,
     role_flash_until: u64,
     field_menu: bool,
@@ -684,6 +685,7 @@ impl Model {
             }
             Msg::CloseTerms if matches!(self.nav.current(), Page::Terms(_)) => self.nav.pop(),
             Msg::OpenRules if !self.active() && self.nav.current() == &Page::Field => {
+                self.rules_opened = true;
                 self.nav.present(Page::Rules);
             }
             Msg::DismissRules if self.nav.current() == &Page::Rules => { self.nav.pop(); }
@@ -1094,6 +1096,7 @@ struct FieldCatch {
     effects: Vec<Effect>,
     started: std::time::Instant,
     terms_file: Option<std::path::PathBuf>,
+    rules_file: Option<std::path::PathBuf>,
     viewport_file: Option<std::path::PathBuf>,
 }
 impl Default for FieldCatch {
@@ -1103,6 +1106,7 @@ impl Default for FieldCatch {
             effects: vec![],
             started: std::time::Instant::now(),
             terms_file: None,
+            rules_file: None,
             viewport_file: None,
         }
     }
@@ -1117,6 +1121,9 @@ impl FieldCatch {
         let terms_file = directory.join("accepted-player-terms.json");
         app.model.terms_accepted = erosion_ui::runtime::restore::<String>(&terms_file) == TERMS_VERSION;
         app.terms_file = Some(terms_file);
+        let rules_file = directory.join("opened-game-rules.json");
+        app.model.rules_opened = erosion_ui::runtime::restore(&rules_file);
+        app.rules_file = Some(rules_file);
         app
     }
 }
@@ -1150,6 +1157,7 @@ impl ErosionApp for FieldCatch {
 impl FieldCatch {
     fn apply(&mut self, event: AppInput) {
         let previously_accepted = self.model.terms_accepted;
+        let previously_opened = self.model.rules_opened;
         let previous_viewport = self.model.viewport;
         let (model, commands) = update(
             std::mem::take(&mut self.model),
@@ -1160,6 +1168,11 @@ impl FieldCatch {
         if model.terms_accepted && !previously_accepted {
             if let Some(path) = &self.terms_file {
                 let _ = erosion_ui::runtime::persist(path, &TERMS_VERSION);
+            }
+        }
+        if model.rules_opened && !previously_opened {
+            if let Some(path) = &self.rules_file {
+                let _ = erosion_ui::runtime::persist(path, &true);
             }
         }
         if model.viewport != previous_viewport {

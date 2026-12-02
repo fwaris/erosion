@@ -78,6 +78,19 @@ final class FieldCatchTests: XCTestCase {
     XCTAssertTrue(app.navigationBars.buttons["button/video-call"].waitForExistence(timeout:8))
   }
 
+  @MainActor func testOnlyBookOpensRules() {
+    let app = XCUIApplication()
+    app.launch()
+    let book = app.buttons["button/rules"]
+    XCTAssertTrue(book.waitForExistence(timeout: 8))
+    let belowBar = app.navigationBars.firstMatch.frame.maxY + 18
+    app.coordinate(withNormalizedOffset: .zero)
+      .withOffset(CGVector(dx: book.frame.midX, dy: belowBar)).tap()
+    XCTAssertTrue(app.buttons["action_card/create"].exists)
+    book.tap()
+    XCTAssertTrue(app.staticTexts["text/concept-heading"].waitForExistence(timeout: 5))
+  }
+
   @MainActor func testLobby() {
     let app = XCUIApplication()
     app.launch()

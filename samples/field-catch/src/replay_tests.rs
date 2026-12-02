@@ -172,6 +172,28 @@ fn accuracy_follows_the_plotted_fix() {
 }
 
 #[test]
+fn rules_hint_survives_relaunch_until_the_rules_are_opened() {
+    let dir = std::env::temp_dir().join(format!("field-catch-rules-{}", std::process::id()));
+    let has_hint = |app: &FieldCatch| app.model.screen().toolbar.iter()
+        .any(|action| action.key == "rules" && action.hint.as_ref().map(|bubble| bubble.text.as_str()) == Some("How to play"));
+    assert!(has_hint(&FieldCatch::open(dir.clone())));
+    let mut app = FieldCatch::open(dir.clone());
+    let (_, bindings) = app.model.view().into_parts();
+    assert!(bindings.resolve(HostEvent::Press { key: "rules-hint".into() }).is_err());
+    let open_rules = bindings.resolve(HostEvent::Press { key: "rules".into() }).ok().unwrap();
+    app.apply(AppInput::Ui(open_rules));
+    assert!(matches!(app.model.nav.current(), Page::Rules));
+    app.apply(AppInput::Ui(Msg::DismissRules));
+    assert!(!has_hint(&app));
+    let mut reopened = FieldCatch::open(dir.clone());
+    assert!(!has_hint(&reopened));
+    reopened.apply(AppInput::Ui(Msg::OpenRules));
+    assert!(matches!(reopened.model.nav.current(), Page::Rules));
+    std::fs::remove_file(dir.join("opened-game-rules.json")).unwrap();
+    std::fs::remove_dir(dir).unwrap();
+}
+
+#[test]
 fn player_terms_gate_both_entries_and_restore_only_the_current_agreement() {
     let directory = std::env::temp_dir().join(format!("field-catch-terms-{}", std::process::id()));
     let mut app = FieldCatch::open(directory.clone());

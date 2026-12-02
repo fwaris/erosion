@@ -1160,21 +1160,21 @@ public class ErosionActivity extends Activity {
     for (int index = 0; index < count; index++) {
       JSONObject action = actions.optJSONObject(index);
       View existing = headerButtons.getChildAt(index);
-      ImageButton button;
+      ToolbarHintButton button;
       if (existing == strataMark) {
-        button = new ImageButton(this);
+        button = new ToolbarHintButton(this);
         android.util.TypedValue ripple = new android.util.TypedValue();
         if (getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless,ripple,true))
           button.setBackgroundResource(ripple.resourceId);
         headerButtons.addView(button,index,new LinearLayout.LayoutParams(dp(48),dp(48)));
-      } else { button = (ImageButton)existing; }
+      } else { button = (ToolbarHintButton)existing; }
       String icon = action.optString("icon");
       int resource = getResources().getIdentifier("toolbar_"+icon,"drawable",getPackageName());
       if (resource != 0) button.setImageResource(resource);
       String key = action.optString("key");
       button.setTag(key);
       button.setOnClickListener(v -> sendFrom(source,"press",key,null,null));
-      button.setContentDescription(action.optString("label"));
+      button.setHintBubble(action.optJSONObject("hint"), action.optString("label"));
       button.setTooltipText(action.optString("label"));
       button.setEnabled(action.optBoolean("enabled"));
       button.setAlpha(button.isEnabled() ? 1f : .45f);

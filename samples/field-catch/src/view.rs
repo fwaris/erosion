@@ -32,7 +32,9 @@ impl Model {
             screen("Field Catch").title_badge(badge).theme(FIELD_THEME).content_layout(0, 0).busy(self.active()) {
                 toolbar {
                     if !self.active() {
-                        toolbar_item("rules", "Game rules", "book").on_press(Msg::OpenRules);
+                        toolbar_item("rules", "Game rules", "book")
+                            .hint((!self.rules_opened).then(|| Bubble::new("How to play")))
+                            .on_press(Msg::OpenRules);
                     }
                     if self.room == Room::Playing && !self.background {
                         let (label, icon) = if self.mic { ("Mute mic", "mic") } else { ("Unmute mic", "mic_muted") };
@@ -351,7 +353,10 @@ fn rules_sheet() -> ViewScreen<Msg> {
         screen("Game rules").theme(FIELD_THEME) {
             scroll("rules-scroll").flexible() {
                 column("rules-copy") {
-                    text("objective", "Work together to score as many points as you can in six turns. Switch roles after each turn.", Role::Body);
+                    text("concept-heading", "How to play", Role::Title);
+                    text("concept", "Field Catch is an outdoor game for two people with phones. You kick a virtual ball on a shared map. Your partner catches it by walking to the place it lands in the real world.", Role::Body);
+                    text("setup", "Find a clear, open space together. One player taps Create a Field and shares the code. The other taps Join a Field and enters it.", Role::Body);
+                    text("objective", "The catcher taps Ready to catch, then the kicker aims and kicks. After each turn you swap jobs. See how many catches you can make together in six turns.", Role::Body);
                     row("catcher-heading") {
                         erosion_ui::widgets::image("catcher-glove", "Baseball glove", CATCHER_BADGE.asset).height(28);
                         text("catcher", "Catcher", Role::Title).flexible();

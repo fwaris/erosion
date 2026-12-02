@@ -11,6 +11,28 @@ func themeColor(_ hex: String?) -> UIColor? {
     blue: CGFloat(number & 255) / 255, alpha: hex.count == 9 ? CGFloat(number >> 24) / 255 : 1)
 }
 
+func canvasPath(_ commands: [Object]) -> CGPath {
+  func number(_ object: Object, _ key: String) -> CGFloat {
+    CGFloat((object[key] as? NSNumber)?.doubleValue ?? 0)
+  }
+  let path = CGMutablePath()
+  for cmd in commands {
+    let end = CGPoint(x: number(cmd,"x"), y: number(cmd,"y"))
+    switch cmd["op"] as? String {
+    case "move": path.move(to: end)
+    case "line": path.addLine(to: end)
+    case "quad":
+      path.addQuadCurve(to: end, control: CGPoint(x: number(cmd,"cx"), y: number(cmd,"cy")))
+    case "cubic":
+      path.addCurve(to: end, control1: CGPoint(x: number(cmd,"cx1"), y: number(cmd,"cy1")),
+                    control2: CGPoint(x: number(cmd,"cx2"), y: number(cmd,"cy2")))
+    case "close": path.closeSubpath()
+    default: continue
+    }
+  }
+  return path
+}
+
 final class CanvasScrollView: UIScrollView {
   var viewportMinimumHeight: NSLayoutConstraint?
   override func touchesShouldCancel(in view: UIView) -> Bool {
@@ -102,21 +124,7 @@ final class CanvasView: UIView {
         context.fill(CGRect(x: number(shape, "x"), y: number(shape, "y"),
           width: number(shape, "width"), height: number(shape, "height")))
       } else if let commands = shape["path"] as? [Object] {
-        let path = CGMutablePath()
-        for cmd in commands {
-          let end = CGPoint(x: number(cmd,"x"), y: number(cmd,"y"))
-          switch cmd["op"] as? String {
-          case "move": path.move(to: end)
-          case "line": path.addLine(to: end)
-          case "quad":
-            path.addQuadCurve(to: end, control: CGPoint(x: number(cmd,"cx"), y: number(cmd,"cy")))
-          case "cubic":
-            path.addCurve(to: end, control1: CGPoint(x: number(cmd,"cx1"), y: number(cmd,"cy1")),
-                          control2: CGPoint(x: number(cmd,"cx2"), y: number(cmd,"cy2")))
-          case "close": path.closeSubpath()
-          default: continue
-          }
-        }
+        let path = canvasPath(commands)
         if shape["paint"] as? String == "fill" {
           context.setFillColor(color.cgColor)
           context.addPath(path)

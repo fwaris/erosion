@@ -269,6 +269,39 @@ pub struct Point {
     pub y: f32,
 }
 
+/// A passive toolbar callout. All dimensions use logical units. Tail coordinates
+/// are relative to the tip, with positive y pointing down toward the label.
+#[derive(Clone, PartialEq, Serialize)]
+pub struct Bubble {
+    pub text: String,
+    pub fill: &'static str,
+    pub ink: &'static str,
+    pub radius: u16,
+    pub horizontal_padding: u16,
+    pub vertical_padding: u16,
+    pub tail_height: u16,
+    pub tail: CanvasPath,
+}
+
+impl Bubble {
+    pub fn new(text: impl Into<String>) -> Self {
+        Self {
+            text: text.into(),
+            fill: "#F4D89B",
+            ink: "#332813",
+            radius: 14,
+            horizontal_padding: 14,
+            vertical_padding: 6,
+            tail_height: 10,
+            tail: CanvasPath::new(0., 0.)
+                .quad_to(0., 5., 10., 11.)
+                .line_to(-10., 11.)
+                .quad_to(-3., 5., 0., 0.)
+                .close(),
+        }
+    }
+}
+
 /// A vector outline in canvas coordinates. Use `move_to` to start another contour.
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 #[serde(transparent)]

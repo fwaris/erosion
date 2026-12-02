@@ -43,6 +43,41 @@ toolbar_item("video-call", "Video call", "video_camera")
     .on_press(Msg::VideoCall);
 ```
 
+### Toolbar hint bubbles
+
+Field Catch shows “How to play” beneath the book icon until the player opens the rules. The same Rust declaration works on iPhone and Android.
+
+```rust
+toolbar_item("rules", "Game rules", "book")
+    .hint((!model.rules_opened).then(|| Bubble::new("How to play")))
+    .on_press(Msg::OpenRules);
+```
+
+Touches pass through the bubble. Only the book handles the press. Field Catch sets `rules_opened` when it handles `Msg::OpenRules` and saves that flag. On later launches, `.hint(None)` leaves the book available without showing the bubble.
+
+To give an app its own look, define a bubble alongside the view. This one has a dark green body, cream text, and a tail that curves farther to the right than to the left.
+
+```rust
+use erosion_ui::{declarative::Bubble, design::CanvasPath};
+
+fn rules_bubble() -> Bubble {
+    Bubble {
+        fill: "#193F30",
+        ink: "#FCF4DC",
+        radius: 12,
+        tail_height: 12,
+        tail: CanvasPath::new(0., 0.)
+            .quad_to(2., 7., 14., 13.)
+            .line_to(-8., 13.)
+            .quad_to(-2., 6., 0., 0.)
+            .close(),
+        ..Bubble::new("How to play")
+    }
+}
+```
+
+Use `.hint((!model.rules_opened).then(rules_bubble))` on the toolbar item. The tip at `(0, 0)` lines up with the icon’s center. Positive y runs down toward the label. With `tail_height: 12`, the base at y = 13 overlaps the rounded body by one logical unit. The label keeps its default padding unless you set `horizontal_padding` or `vertical_padding`. Android and iOS measure the label and position the bubble using the actual button bounds.
+
 ### How a control becomes a native view
 
 A `Control` describes what to render. For a map, that includes pins and overlays. A pin can have a glyph, and a circle overlay carries its center, color, and radius in metres. For a button, the control holds its label and optional icon.

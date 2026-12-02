@@ -17,6 +17,8 @@ Chalk pairs a warm paper background with oxide actions. Basalt pairs charcoal gr
 
 ## Surfaces, corners, and shadows
 
+For a callout that points to a toolbar icon, see [Toolbar hint bubbles](screens.md#toolbar-hint-bubbles). Its fill, text color, padding, corner radius, and tail shape can all be set in Rust.
+
 In Gallery’s **Layout** exhibit, the outlined row shows three kinds of space. The margin separates the outline from the column around it. Padding puts space between the outline and the panels inside. The row’s spacing sets the gap between neighboring panels. Use `.margin((16, 8))` for 16 horizontal and 8 vertical units, or name a single edge with `Insets { bottom: 12, ..Default::default() }`. [All margin and padding forms](screens.md#space-inside-and-around-a-control)
 
 Import `ViewModifiers` to style a keyed node. This example groups a native text field and button inside a padded, elevated surface.

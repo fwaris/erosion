@@ -163,7 +163,7 @@ final class InkView extends View {
     paint.setStrokeWidth(width);
   }
 
-  private static Path canvasPath(JSONArray commands) {
+  static Path canvasPath(JSONArray commands) {
     Path path = new Path();
     for (int i = 0; commands != null && i < commands.length(); i++) {
       JSONObject cmd = commands.optJSONObject(i);

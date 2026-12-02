@@ -638,12 +638,67 @@ private final class StyleBox: UIStackView {
 
 private func unboxed(_ view: UIView) -> UIView { (view as? StyleBox)?.content ?? view }
 
+/// Drawn over page content. Touches pass through to the underlying view.
+private final class ToolbarHint: UILabel {
+  weak var anchor: UIButton?
+  var tip: CGFloat = 0
+  private let tail: CGFloat
+  private let tailPath: CGPath
+  private let fill: UIColor
+  private let radius: CGFloat
+  private let insetX: CGFloat
+  private let insetY: CGFloat
+  init(spec: Object, anchor: UIButton) {
+    tail = CGFloat(spec["tail_height"] as? Int ?? 0)
+    tailPath = canvasPath(spec["tail"] as? [Object] ?? [])
+    radius = CGFloat(spec["radius"] as? Int ?? 0)
+    insetX = CGFloat(spec["horizontal_padding"] as? Int ?? 0)
+    insetY = CGFloat(spec["vertical_padding"] as? Int ?? 0)
+    fill = themeColor(spec["fill"] as? String) ?? .secondarySystemBackground
+    super.init(frame: .zero)
+    self.anchor = anchor
+    text = spec["text"] as? String
+    font = .preferredFont(forTextStyle: .subheadline)
+    adjustsFontForContentSizeCategory = true
+    numberOfLines = 0
+    textAlignment = .center
+    textColor = themeColor(spec["ink"] as? String) ?? .label
+    isOpaque = false
+    isUserInteractionEnabled = false
+    isAccessibilityElement = false
+  }
+  required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+  func position(in parent: UIView, below bar: UINavigationBar?) {
+    guard let anchor, let window = parent.window, anchor.window === window else { isHidden = true; return }
+    isHidden = false
+    let bounds = parent.bounds.insetBy(dx: 6, dy: 0)
+    let size = sizeThatFits(CGSize(width: max(1, bounds.width - 2 * insetX), height: .greatestFiniteMagnitude))
+    let width = min(bounds.width, ceil(size.width) + 2 * insetX)
+    let button = anchor.convert(anchor.bounds, to: parent)
+    let x = max(bounds.minX, min(button.midX - width/2, bounds.maxX - width))
+    tip = button.midX - x
+    let barBottom = bar.map { $0.convert($0.bounds, to: parent).maxY } ?? button.maxY
+    frame = CGRect(x: x, y: max(parent.bounds.minY, barBottom), width: width, height: ceil(size.height) + tail + 2 * insetY)
+    parent.bringSubviewToFront(self)
+    setNeedsDisplay()
+  }
+  override func drawText(in rect: CGRect) {
+    let body = rect.inset(by: UIEdgeInsets(top: tail, left: 0, bottom: 0, right: 0))
+    fill.setFill()
+    UIBezierPath(roundedRect: body, cornerRadius: radius).fill()
+    let path = UIBezierPath(cgPath: tailPath)
+    path.apply(CGAffineTransform(translationX: tip, y: 0))
+    path.fill()
+    super.drawText(in: body.insetBy(dx: insetX, dy: insetY))
+  }
+}
+
 private final class Page: UIViewController {
   weak var hostExtension: NativeHostExtension?
   var route = 0
   var fill = false
   private weak var initialInput: UITextField?
-  override func viewDidAppear(_ animated:Bool){super.viewDidAppear(animated);initialInput?.becomeFirstResponder()}
+  override func viewDidAppear(_ animated:Bool){super.viewDidAppear(animated);view.setNeedsLayout();initialInput?.becomeFirstResponder()}
   var strataLayout = false
   var appearanceChanged: (() -> Void)?
   private var styles: [ObjectIdentifier:Object] = [:]
@@ -658,6 +713,7 @@ private final class Page: UIViewController {
 
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
+    for hint in toolbarHints { hint.position(in: view, below: navigationController?.navigationBar) }
     let pending = pendingPositions
     pendingPositions.removeAll()
     for (_, (child, oldCenter, before, spec)) in pending where oldCenter != child.center && child.window != nil && motionEnabled {
@@ -684,6 +740,7 @@ private final class Page: UIViewController {
   private var palette: Object?
   private var strata: Object?
   var toolbar: [Object] = []
+  private var toolbarHints: [ToolbarHint] = []
   private var toolbarState: NSArray?
   private var rootRendered = false
   private var rootNode: Object?
@@ -804,14 +861,34 @@ private final class Page: UIViewController {
         navigationItem.rightBarButtonItem = item
       }
       if toolbarState != toolbar as NSArray, let themeItem = navigationItem.rightBarButtonItem {
+        for hint in toolbarHints { hint.removeFromSuperview() }
+        toolbarHints.removeAll()
         toolbarState = toolbar as NSArray
         let symbols = ["book":"book", "video_camera":"video", "mic":"mic", "mic_muted":"mic.slash", "ellipsis":"ellipsis.circle"]
         let actions = toolbar.reversed().compactMap { action -> UIBarButtonItem? in
           guard let key = action["key"] as? String, let icon = action["icon"] as? String,
                 let symbol = symbols[icon] else {return nil}
-          let item = UIBarButtonItem(image:UIImage(systemName:symbol),primaryAction:UIAction { [weak self] _ in
+          let press = UIAction { [weak self] _ in
             self?.send?(["kind":"press","key":key])
-          })
+          }
+          let item: UIBarButtonItem
+          if let spec = action["hint"] as? Object {
+            let button = UIButton(type: .system)
+            button.setImage(UIImage(systemName: symbol), for: .normal)
+            button.addAction(press, for: .touchUpInside)
+            button.widthAnchor.constraint(equalToConstant: 44).isActive = true
+            button.heightAnchor.constraint(equalToConstant: 44).isActive = true
+            button.accessibilityLabel = action["label"] as? String
+            button.accessibilityHint = spec["text"] as? String
+            button.accessibilityIdentifier = "button/"+key
+            button.isEnabled = action["enabled"] as? Bool == true
+            item = UIBarButtonItem(customView: button)
+            let hint = ToolbarHint(spec: spec, anchor: button)
+            view.addSubview(hint)
+            toolbarHints.append(hint)
+          } else {
+            item = UIBarButtonItem(image: UIImage(systemName: symbol), primaryAction: press)
+          }
           item.accessibilityLabel = action["label"] as? String
           item.accessibilityIdentifier = "button/"+key
           item.isEnabled = action["enabled"] as? Bool == true
@@ -819,7 +896,10 @@ private final class Page: UIViewController {
         }
         navigationItem.rightBarButtonItems = [themeItem] + actions
       }
-      for item in navigationItem.rightBarButtonItems ?? [] {item.tintColor = color("accent")}
+      for item in navigationItem.rightBarButtonItems ?? [] {
+        item.tintColor = color("accent")
+        item.customView?.tintColor = item.tintColor
+      }
       picker.tintColor = color("accent")
       let selected = SampleAppearance.saved
       if picker.accessibilityValue != selected.rawValue {

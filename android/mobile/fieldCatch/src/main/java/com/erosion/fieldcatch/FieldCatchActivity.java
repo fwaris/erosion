@@ -85,7 +85,7 @@ public final class FieldCatchActivity extends ErosionActivity implements SensorE
                 if(auth&&spark){result.put("uid",res.getString("localId"));name="spark_auth";}
                 result.put("kind",name);
                 report(g,result);
-            }catch(Exception ex){error(g,ex.getMessage());}finally{if(c!=null)c.disconnect();}
+            }catch(Exception ex){report(g,obj("kind","broker_error","message","Field server request failed."));}finally{if(c!=null)c.disconnect();}
         });
     }
     private void database(long generation, JSONObject command) {
@@ -124,7 +124,7 @@ public final class FieldCatchActivity extends ErosionActivity implements SensorE
                     "status", status, "body", body));
             } catch (Exception ex) {
                 // URL errors can contain the authentication token in the query.
-                error(generation, "Could not reach the Field database.");
+                report(generation, obj("kind","broker_error","message","Could not reach the Field database."));
             } finally {
                 if (connection != null) connection.disconnect();
             }

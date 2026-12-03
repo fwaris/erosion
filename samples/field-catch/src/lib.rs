@@ -385,7 +385,16 @@ impl Model {
         self.status = msg.into()
     }
     fn process(&mut self, event: RtcEvent) {
+        // The broker introduces peers. Its last HTTP reply can arrive after
+        // WebRTC has already taken ownership of the live session.
+        if self.connected() && matches!(&event,
+            RtcEvent::Opened | RtcEvent::Connected | RtcEvent::Local { .. } |
+            RtcEvent::Poll { .. } | RtcEvent::Database { .. } | RtcEvent::BrokerError { .. }
+        ) {
+            return;
+        }
         match event {
+            RtcEvent::BrokerError { message } => self.stop(&message),
             RtcEvent::Error { message } => {
                 self.stop(message.as_deref().unwrap_or("Connection failed."))
             }
@@ -464,6 +473,7 @@ impl Model {
                 self.poll_at = self.now + 1500;
             }
             RtcEvent::Connected => {
+                self.polling = false;
                 self.room = Room::Playing;
                 self.last_peer = self.wall_ms;
                 self.data(PeerMessage::CallsSupported);
@@ -508,6 +518,7 @@ impl Model {
         if self.background || !self.connected() {
             return;
         }
+        self.last_peer = self.wall_ms;
         let current = p.match_id == self.match_id
             && p.turn == self.game.number()
             && p.attempt == self.game.attempt();
@@ -519,8 +530,8 @@ impl Model {
                 }
             }
             PeerMessage::Call { id, signal } => self.call_signal(id, signal),
+            PeerMessage::LeftField => self.stop("Your partner left."),
             PeerMessage::Heartbeat => {
-                self.last_peer = self.wall_ms;
                 if self.room == Room::Interrupted {
                     self.room = Room::Playing;
                     self.status = "Partner reconnected. Ready up to resume.".into();
@@ -693,10 +704,14 @@ impl Model {
             Msg::JoinField if matches!(self.nav.current(), Page::Join(_)) && self.can_join() => self.start(false),
             Msg::Leave => {
                 if self.active() {
-                    self.http(BrokerRequest::Signal {
-                        code: self.code.clone(),
-                        signal: Signal::Leave(EmptyBody::Empty),
-                    });
+                    if self.connected() {
+                        self.data(PeerMessage::LeftField);
+                    } else if self.entered() {
+                        self.http(BrokerRequest::Signal {
+                            code: self.code.clone(),
+                            signal: Signal::Leave(EmptyBody::Empty),
+                        });
+                    }
                     self.stop("Field closed.")
                 }
             }

@@ -21,6 +21,7 @@ pub(super) enum PeerMessage {
     },
     Action(Action),
     Away,
+    LeftField,
     Heartbeat,
     CallsSupported,
     ArView(bool),
@@ -38,6 +39,7 @@ pub(super) enum RtcEvent {
     Error {
         message: Option<String>,
     },
+    BrokerError { message: String },
     Auth {
         token: String,
     },

@@ -130,6 +130,9 @@ final class RtcSession: NSObject, RTCPeerConnectionDelegate, RTCDataChannelDeleg
     default:break
     }
   }
+  private func brokerError(_ g: Int, _ message: String) {
+    emit(g, ["kind":"broker_error", "message":message])
+  }
   private func request(_ g:Int,_ cmd:Object){
     let auth=cmd["op"] as? String=="auth", name=(cmd["name"] as? String) ?? "auth"
     let project=config["projectId"] as? String ?? "", key=config["webApiKey"] as? String ?? ""
@@ -138,15 +141,15 @@ final class RtcSession: NSObject, RTCPeerConnectionDelegate, RTCDataChannelDeleg
        !broker.isEmpty { dev = broker }
     #if !targetEnvironment(simulator)
     if let host = URL(string:dev)?.host, ["127.0.0.1","localhost","::1"].contains(host) {
-      fail(g,"This iPhone needs a reachable Field server. Configure FIELD_CATCH_DEVICE_BROKER or Firebase.")
+      brokerError(g,"This iPhone needs a reachable Field server. Configure FIELD_CATCH_DEVICE_BROKER or Firebase.")
       return
     }
     #endif
     let spark = dev.isEmpty && !(config["databaseUrl"] as? String ?? "").isEmpty
-    guard !dev.isEmpty || (!key.isEmpty && (spark || !project.isEmpty)) else{fail(g,"Configure Firebase or the local signaling endpoint first.");return}
+    guard !dev.isEmpty || (!key.isEmpty && (spark || !project.isEmpty)) else{brokerError(g,"Configure Firebase or the local signaling endpoint first.");return}
     let region=config["region"] as? String ?? "us-central1"
     let endpoint = !dev.isEmpty ? dev+"/"+name : auth ? "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+key : "https://"+region+"-"+project+".cloudfunctions.net/"+name
-    guard let url=URL(string:endpoint) else{fail(g,"Invalid signaling endpoint.");return}
+    guard let url=URL(string:endpoint) else{brokerError(g,"Invalid signaling endpoint.");return}
     var r=URLRequest(url:url);r.httpMethod="POST";r.timeoutInterval=15
     r.setValue("application/json",forHTTPHeaderField:"Content-Type")
     if let token=cmd["token"] as? String{r.setValue("Bearer "+token,forHTTPHeaderField:"Authorization")}
@@ -154,9 +157,9 @@ final class RtcSession: NSObject, RTCPeerConnectionDelegate, RTCDataChannelDeleg
     r.httpBody=try? JSONSerialization.data(withJSONObject:body)
     signalingHTTP.dataTask(with:r){[weak self] data,response,error in
       guard let self else{return}
-      if let error {self.fail(g,"Room server: \(error.localizedDescription)");return}
+      if let error {self.brokerError(g,"Room server: \(error.localizedDescription)");return}
       guard let status=(response as? HTTPURLResponse)?.statusCode,(200..<300).contains(status),let data,
-            let json=(try? JSONSerialization.jsonObject(with:data)) as? Object else{self.fail(g,name+" request failed.");return}
+            let json=(try? JSONSerialization.jsonObject(with:data)) as? Object else{self.brokerError(g,name+" request failed.");return}
       var result=auth ? ["token":json["idToken"] ?? ""] : json["result"] as? Object ?? [:]
       if auth && spark { result["uid"] = json["localId"]; result["kind"] = "spark_auth" }
       else { result["kind"] = name }
@@ -170,13 +173,13 @@ final class RtcSession: NSObject, RTCPeerConnectionDelegate, RTCDataChannelDeleg
           host.hasSuffix(".firebaseio.com") || host.hasSuffix(".firebasedatabase.app"),
           let path = command["path"] as? String, let token = command["token"] as? String,
           let method = command["method"] as? String, let reply = command["reply"] as? String
-    else { fail(generation, "Invalid Firebase Realtime Database configuration."); return }
+    else { brokerError(generation, "Invalid Firebase Realtime Database configuration."); return }
     var endpoint = URLComponents()
     endpoint.scheme = "https"
     endpoint.host = host
     endpoint.path = "/" + path + ".json"
     endpoint.queryItems = [URLQueryItem(name: "auth", value: token)]
-    guard let url = endpoint.url else { fail(generation, "Invalid Field database URL."); return }
+    guard let url = endpoint.url else { brokerError(generation, "Invalid Field database URL."); return }
     var request = URLRequest(url: url)
     request.httpMethod = method
     request.timeoutInterval = 15
@@ -187,7 +190,7 @@ final class RtcSession: NSObject, RTCPeerConnectionDelegate, RTCDataChannelDeleg
     signalingHTTP.dataTask(with: request) { [weak self] data, response, _ in
       guard let self else { return }
       guard let status = (response as? HTTPURLResponse)?.statusCode else {
-        self.fail(generation, "Could not reach the Field database.")
+        self.brokerError(generation, "Could not reach the Field database.")
         return
       }
       let body = data.flatMap { try? JSONSerialization.jsonObject(with: $0, options: .fragmentsAllowed) } ?? NSNull()
@@ -345,7 +348,7 @@ final class RtcSession: NSObject, RTCPeerConnectionDelegate, RTCDataChannelDeleg
     let view = RTCMTLVideoView(frame: .zero)
     view.backgroundColor = .black
     view.videoContentMode = .scaleAspectFit
-    view.accessibilityLabel = "Catcher’s AR view"
+    view.accessibilityLabel = "Catcherâ€™s AR view"
     arSpectator = view
     remote?.add(view)
     return view
@@ -481,7 +484,7 @@ private final class FieldCallSheet: UIViewController, UIAdaptivePresentationCont
       title.textAlignment = .center
       title.textColor = .white
       title.accessibilityTraits.insert(.header)
-      title.text = active ? "Video call" : incoming ? "Incoming video call" : "Calling your partner…"
+      title.text = active ? "Video call" : incoming ? "Incoming video call" : "Calling your partnerâ€¦"
       title.setContentHuggingPriority(.required, for: .vertical)
       stack.addArrangedSubview(title)
       stack.addArrangedSubview(stage)

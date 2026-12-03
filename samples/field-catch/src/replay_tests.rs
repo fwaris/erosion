@@ -588,6 +588,56 @@ fn pickup_from_ar_and_late_camera_acknowledgments() {
 }
 
 #[test]
+fn established_call_survives_late_broker_results_and_leaves_over_the_peer_channel() {
+    let (mut host, mut guest) = peers();
+    host.room = Room::Connecting;
+    host.polling = true;
+    host.process(RtcEvent::Connected);
+    host.call = Call::Active(3);
+    guest.call = Call::Active(3);
+    host.process(RtcEvent::Poll { paired: true, signals: vec![] });
+    host.process(RtcEvent::Database { reply: spark::Reply::Poll, status: 403, body: Value::Null });
+    let failure = || RtcEvent::decode(json!({"kind":"broker_error","message":"Room offline"}));
+    host.process(failure());
+    assert!(host.room == Room::Playing && !host.polling);
+    assert_eq!(host.call, Call::Active(3));
+    host.message(Msg::Leave);
+    deliver(&mut host, &mut guest);
+    assert!(host.room == Room::Lobby && guest.room == Room::Lobby);
+    assert_eq!(guest.call, Call::Idle);
+    guest.room = Room::Connecting;
+    guest.process(failure());
+    assert!(guest.room == Room::Lobby);
+}
+
+#[test]
+fn silent_call_recovers_to_a_callable_field_or_times_out() {
+    let (mut host, mut guest) = peers();
+    host.peer_calls = true;
+    host.call = Call::Active(3);
+    guest.call = Call::Active(3);
+    host.wall_ms = 5_100;
+    guest.data(PeerMessage::Microphone(true));
+    deliver(&mut guest, &mut host);
+    host.handle(HostEvent::Tick { millis: host.now });
+    assert_eq!(host.call, Call::Active(3));
+    host.wall_ms += 5_001;
+    host.handle(HostEvent::Tick { millis: host.now });
+    assert!(host.room == Room::Interrupted && host.call == Call::Idle);
+    deliver(&mut host, &mut guest);
+    assert_eq!(guest.call, Call::Idle);
+    guest.data(PeerMessage::Heartbeat);
+    deliver(&mut guest, &mut host);
+    assert!(host.room == Room::Playing);
+    host.message(Msg::VideoCall);
+    deliver(&mut host, &mut guest);
+    assert!(matches!(guest.call, Call::Incoming(..)));
+    host.wall_ms += 30_001;
+    host.handle(HostEvent::Tick { millis: host.now });
+    assert!(host.room == Room::Lobby && host.call == Call::Idle);
+}
+
+#[test]
 fn calls_are_field_owned_and_glare_favors_the_creator() {
     let (mut h, mut g) = peers();
     for m in [&mut h, &mut g] {

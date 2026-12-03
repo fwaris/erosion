@@ -27,7 +27,7 @@ cd counter
 
 ### 2. Put two buttons on the screen
 
-The starter has one button. In `src/lib.rs`, replace everything above `#[cfg(test)]` with the code below. Each button sends a message to `update`, and `view` displays the new count. The `row` places the buttons side by side. Note: This style of [functional-reactive UI programming](https://en.wikipedia.org/wiki/Functional_reactive_programming) is heavily influenced by the [F# Elmish framework](https://elmish.github.io/elmish/) and by [Fabulous](https://github.com/fabulous-dev/Fabulous.MauiControls).
+The starter has one button. In `src/lib.rs`, replace everything above `#[cfg(test)]` with the code below. Each button sends a message to `update`, and `view` displays the new count. The `row` places the buttons side by side. Note: This style of [functional-reactive UI programming](https://en.wikipedia.org/wiki/Functional_reactive_programming) is heavily influenced by the [F# Elmish framework](https://elmish.github.io/elmish/) and by [Fabulous](https://github.com/fabulous-dev/Fabulous).
 
 ```rust
 use erosion_ui::{

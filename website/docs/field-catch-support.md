@@ -18,4 +18,9 @@ Tap **Ready to catch** and allow precise location while playing. After the ball 
 
 Each player starts muted. On the phone sending the audio, tap the microphone to unmute. On iPhone, open **Settings → Privacy & Security → Microphone** and check that Field Catch has access. On the receiving phone, check the volume and whether audio is playing through connected headphones.
 
-[Privacy policy](field-catch-privacy.md) · [Player terms](field-catch-eula.md)
+## Licensing, terms, and privacy
+
+| Platform | Documents |
+| --- | --- |
+| Android (Google Play) | [Software license](field-catch-android-license.md) · [Terms of use](field-catch-android-terms.md) · [Privacy policy](field-catch-android-privacy.md) |
+| iPhone and iPad (App Store) | [EULA and player terms](field-catch-eula.md) · [Privacy policy](field-catch-privacy.md) |

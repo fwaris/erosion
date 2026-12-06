@@ -8,5 +8,5 @@ case "$1" in
   *) echo "Unknown scheme: $1" >&2; exit 2 ;;
 esac
 scheme=$1
-bash scripts/build-native-ios.sh "sample-$sample" "ios/generated/$scheme.xcframework"
-(cd ios && xcodegen generate --spec "$scheme.yml")
+bash scripts/build-native-ios.sh "sample-$sample" "samples/$sample/ios/generated/$scheme.xcframework"
+(cd "samples/$sample/ios" && xcodegen generate)

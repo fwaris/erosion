@@ -1,8 +1,8 @@
 [workspace]
-members = ["build-tool", "cargo-erosion", "charts", "plugins/contact-picker", "plugins/carousel", "plugins/webview", "plugins/battery-monitor", "framework", "view-macro", "native-host", "tests/fixtures/task-editor", "tests/fixtures/plugin-counter", "samples/gallery", "samples/falling-blocks", "samples/field-catch", "samples/field-catch/service"]
+members = ["build-tool", "cargo-erosion", "charts", "plugins/contact-picker", "plugins/carousel", "plugins/webview", "plugins/battery-monitor", "framework", "view-macro", "native-host", "tests/fixtures/task-editor", "tests/fixtures/plugin-counter", "samples/gallery", "samples/falling-blocks", "samples/field-catch", "samples/field-catch/plugins/field-catch-ar", "samples/field-catch/service"]
 resolver = "2"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 license = "Apache-2.0"
 repository = "https://github.com/fwaris/erosion"

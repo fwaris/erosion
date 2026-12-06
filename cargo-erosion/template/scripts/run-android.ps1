@@ -9,6 +9,6 @@ $device = @()
 if ($Serial) { $device = @('-s', $Serial) }
 & $adb @device get-state
 & "$framework/scripts/build-native-android.ps1" -Package '@PACKAGE@' -OutputDirectory "$PWD/build/android/jni"
-& "$framework/android/mobile/gradlew.bat" -p "$PWD/android" "-PerosionRoot=$framework" :app:assembleDebug
+& "$framework/framework/android/gradlew.bat" -p "$PWD/android" "-PerosionRoot=$framework" :app:assembleDebug
 & $adb @device install -r android/app/build/outputs/apk/debug/app-debug.apk
 & $adb @device shell am start -W -n '@ID@/dev.erosion.host.ErosionActivity'

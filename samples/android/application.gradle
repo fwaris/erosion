@@ -1,0 +1,76 @@
+def config = new Properties()
+def declaration = rootProject.file("../ios/config/" + sampleScheme + ".xcconfig")
+if (declaration.isFile()) declaration.withReader('UTF-8') { config.load(it) }
+def capabilities = config.getProperty('MRUST_CAPABILITIES', '').tokenize()
+def known = ['files','photos','camera','share','audio','location','maps','secure','biometrics','clipboard','haptic','rtc','tilt']
+if (capabilities - known) throw new GradleException("Unknown capabilities for $sampleScheme: ${capabilities-known}")
+def needsProvider = capabilities.any { it in ['camera','share'] }
+def mapStyle = config.getProperty('MRUST_MAP_STYLE', '')
+[maps:'MRUST_MAP_STYLE', camera:'MRUST_CAMERA_USAGE', location:'MRUST_LOCATION_USAGE',
+ audio:'MRUST_MIC_USAGE', biometrics:'MRUST_FACE_USAGE'].each { feature,setting ->
+    if (feature in capabilities && !config.getProperty(setting)) throw new GradleException("Missing $setting for $sampleScheme")
+}
+def useGoogleMaps = project.googleMaps
+def overlay = layout.buildDirectory.file('generated/capabilities/AndroidManifest.xml')
+def generateOverlay = tasks.register('generateCapabilityManifest') {
+    inputs.property('capabilities',capabilities)
+    inputs.property('googleMaps', useGoogleMaps)
+    outputs.file(overlay)
+    doLast {
+        def output = overlay.get().asFile
+        output.parentFile.mkdirs()
+        output.withWriter('UTF-8') { writer ->
+            def xml = new groovy.xml.MarkupBuilder(writer)
+            xml.manifest('xmlns:android':'http://schemas.android.com/apk/res/android') {
+                def permissions = [location:['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION'],
+                    rtc:['INTERNET','CAMERA','RECORD_AUDIO','MODIFY_AUDIO_SETTINGS'],audio:['RECORD_AUDIO'],secure:['USE_BIOMETRIC'],biometrics:['USE_BIOMETRIC'],haptic:['VIBRATE']]
+                capabilities.collectMany { permissions[it] ?: [] }.unique().each { p ->
+                    'uses-permission'('android:name':"android.permission.$p")
+                }
+                application {
+                    if (useGoogleMaps) 'meta-data'('android:name':'com.google.android.geo.API_KEY','android:value':'${googleMapsKey}')
+                    else if ('maps' in capabilities) 'meta-data'('android:name':'rust.mapStyle','android:value':'${mapStyle}')
+                    if (needsProvider) provider('android:name':'androidx.core.content.FileProvider',
+                            'android:authorities':'${applicationId}.attachments','android:exported':'false','android:grantUriPermissions':'true') {
+                        'meta-data'('android:name':'android.support.FILE_PROVIDER_PATHS','android:resource':'@xml/attachment_paths')
+                    }
+                }
+            }
+        }
+    }
+}
+
+android {
+    compileSdk sampleSdk
+    namespace sampleId
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId sampleId
+        minSdk 28
+        targetSdk sampleTarget
+        versionCode 1
+        versionName '0.1'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+        manifestPlaceholders = [appName: sampleName, hostActivity: 'dev.erosion.host.ErosionActivity',
+            rustApp: rootProject.name, capabilities: capabilities.join(' '), mapStyle: mapStyle]
+        testInstrumentationRunner 'dev.erosion.host.SampleProbe'
+    }
+    sourceSets {
+        main.manifest.srcFile rootProject.file('../../android/manifest.xml')
+        main.jniLibs.srcDirs = [rootProject.file('../build/android/jni/lib')]
+        main.java.srcDir rootProject.file('../build/android/jni/plugins')
+        if (needsProvider) main.res.srcDir rootProject.file('../../android/capability-res')
+        if ('maps' in capabilities) main.java.srcDir rootProject.file('../../../framework/android/' + (googleMaps ? 'google-maps' : 'maps'))
+        debug.manifest.srcFile overlay.get().asFile
+        release.manifest.srcFile overlay.get().asFile
+        androidTest.java.srcDir rootProject.file('../../android/device-tests')
+    }
+    buildTypes.release.signingConfig = signingConfigs.debug
+}
+dependencies {
+    implementation project(':host')
+    if ('rtc' in capabilities) implementation 'io.github.webrtc-sdk:android:150.7871.08'
+    if ('maps' in capabilities) implementation(googleMaps ? 'com.google.android.gms:play-services-maps:19.2.0' : 'org.maplibre.gl:android-sdk:11.8.0')
+    if (needsProvider) implementation 'androidx.core:core:1.8.0'
+}
+tasks.named('preBuild').configure { dependsOn generateOverlay }

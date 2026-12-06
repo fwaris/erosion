@@ -9,7 +9,7 @@ toolchain="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/darwin-x86_64/bin"
 
 cargo run --quiet --locked --manifest-path "$framework/build-tool/Cargo.toml" --target-dir target/erosion-tools -- "$package" android "$out/plugins"
 mkdir -p "$out/classes" "$out/headers"
-"$JAVA_HOME/bin/javac" --release 8 -h "$out/headers" -d "$out/classes" "$framework/android/src/dev/erosion/host/ErosionBridge.java"
+"$JAVA_HOME/bin/javac" --release 8 -h "$out/headers" -d "$out/classes" "$framework/framework/android/src/dev/erosion/host/ErosionBridge.java"
 archive="lib${package//-/_}.a"
 for abi in arm64-v8a x86_64; do
   case $abi in
@@ -20,5 +20,5 @@ for abi in arm64-v8a x86_64; do
   mkdir -p "$out/lib/$abi"
   "$toolchain/clang" "--target=${triple}28" -shared -O2 -Wl,-z,max-page-size=16384 \
     -Wl,--exclude-libs,ALL -Wl,--strip-all "-I$framework/native-host" "-I$out/headers" \
-    "$framework/android/bridge.c" "target/$triple/release/$archive" -ldl -lm -llog -o "$out/lib/$abi/liberosion.so"
+    "$framework/framework/android/bridge.c" "target/$triple/release/$archive" -ldl -lm -llog -o "$out/lib/$abi/liberosion.so"
 done

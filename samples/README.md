@@ -6,13 +6,17 @@
 | [Falling Blocks](falling-blocks/src/lib.rs) | `study.samples.blocks` | `FallingBlocks` |
 | [Field Catch](field-catch/README.md) | `com.erosion.fieldcatch` | `FieldCatch` |
 
+Each sample’s `android/app/` and `ios/` directories contain its native projects. The shared Android build conventions and device probes live in [android/](android/), and the common XCTest source lives in [ios/](ios/). The native framework hosts live in [framework/android/](../framework/android/) and [framework/ios/](../framework/ios/).
+
 ## Two ways to use typed messages
 
 In [Falling Blocks](falling-blocks/src/view.rs), the Left button declares `Msg::Move(Move::Left)`. A swipe on the board goes through `classify_swipe` and reaches the same `Game::apply_move` rule. The game keeps its board, score, and phase together. The app adapter handles clock ticks, navigation, and saving the high score. [Input and game rules](falling-blocks/src/lib.rs)
 
-[Field Catch](field-catch/src/lib.rs) implements `ErosionApp` and feeds player intents and peer events through a reducer that returns effects. All three samples use `AppAdapter` to mount bindings and deliver messages. Gallery binds form values next to each control and handles device completions in `on_host_event`.
+[Field Catch](field-catch/src/lib.rs) implements `ErosionApp` and feeds player intents and peer events through a reducer that returns effects. All three samples register their constructors with `erosion_app!(name, constructor)`. The macro supplies the `AppAdapter` that mounts bindings and delivers messages. Gallery binds form values next to each control and handles device completions in `on_host_event`.
 
 ## Run one sample
+
+From any sample directory, run `./scripts/run-android.ps1` on Windows, `bash scripts/run-android.sh` on macOS, or `bash scripts/run-ios.sh` on a Mac. Use `-BuildOnly` (PowerShell) or `--build-only` (Bash) to produce a release APK without installing it. The APK is in `android/app/build/outputs/apk/release/`. Xcode products are in `build/ios/Build/Products/`. Each sample owns its platform projects and generated output. Cargo shares the repository’s `target/` cache across samples.
 
 Run from the repository root after [installing the platform toolchain](../README.md#first-build-from-a-clone). Each command builds, installs, and opens the selected application. Each app links its own Rust crate to the shared native bridge. Android packages its JNI library in the selected app module, and iOS generates a separate Xcode project for each app. Only Field Catch resolves WebRTC.
 
@@ -84,7 +88,7 @@ Start with the [standalone app generator](../website/docs/getting-started.md#cre
 
 For a second screen, follow [Controls Gallery](gallery/src/lib.rs). Give the destination a variant in your own `Page` enum. Bind the button to a message such as `Msg::Open(Page::Detail)`, then push the page in `update`. The view reads `nav.current()` to choose what to draw. When the user goes back, the previous page reads the current model, including any edits you kept there.
 
-Gallery implements `ErosionApp` so it can receive system Back in `on_host_event` and return `nav.navigation()` to the host. Its factory wraps the app in `AppAdapter`, which keeps track of the controls on screen. The [navigation guide](../website/docs/navigation.md) follows this path through a tap, a page change, and a late device reply.
+Gallery implements `ErosionApp` so it can receive system Back in `on_host_event` and return `nav.navigation()` to the host. `erosion_app!("gallery", Gallery::open)` passes the storage directory and saved snapshot to Gallery’s constructor. The [navigation guide](../website/docs/navigation.md) follows this path through a tap, a page change, and a late device reply.
 
 ## Assets
 

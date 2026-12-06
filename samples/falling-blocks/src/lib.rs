@@ -480,7 +480,4 @@ mod tests {
     }
 }
 
-#[cfg(any(target_os = "android", target_os = "ios"))]
-erosion_native_host::export_app!("falling-blocks", |directory, _snapshot| Ok(Box::new(
-    erosion_ui::app::AppAdapter::new(FallingBlocks::new(directory))
-)));
+erosion_ui::erosion_app!("falling-blocks", |directory, _snapshot| FallingBlocks::new(directory));

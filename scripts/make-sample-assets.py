@@ -6,7 +6,7 @@ import subprocess
 import zlib
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "samples" / "assets"
+ASSETS = ROOT / "samples" / "gallery" / "assets"
 
 
 def png(path, width, height, pixel):
@@ -49,8 +49,9 @@ def cover(app):
 
 def main():
     for app in ("gallery", "fallingBlocks"):
-        png(ROOT / "android/mobile" / app / "src/main/res/drawable/app_icon.png", 192, 192, cover(app))
-        catalog = ASSETS / "icons" / (app + ".xcassets")
+        sample = ROOT / "samples" / ("gallery" if app == "gallery" else "falling-blocks")
+        png(sample / "android/app" / "src/main/res/drawable/app_icon.png", 192, 192, cover(app))
+        catalog = sample / "ios/Assets.xcassets"
         icon = catalog / "AppIcon.appiconset"
         png(icon / "icon.png", 1024, 1024, cover(app))
         (catalog / "Contents.json").write_text(json.dumps({"info": {"author": "xcode", "version": 1}}) + "\n")

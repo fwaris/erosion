@@ -108,7 +108,7 @@ checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 
 [[package]]
 name = "cargo-erosion"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "tempfile",
@@ -183,7 +183,7 @@ dependencies = [
 
 [[package]]
 name = "erosion-battery-monitor"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "erosion-ui",
  "serde",
@@ -192,7 +192,7 @@ dependencies = [
 
 [[package]]
 name = "erosion-build"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -201,7 +201,7 @@ dependencies = [
 
 [[package]]
 name = "erosion-carousel"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "erosion-build",
  "erosion-ui",
@@ -211,7 +211,7 @@ dependencies = [
 
 [[package]]
 name = "erosion-charts"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64",
  "erosion-ui",
@@ -222,7 +222,7 @@ dependencies = [
 
 [[package]]
 name = "erosion-contact-picker"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "erosion-ui",
  "serde_json",
@@ -240,7 +240,7 @@ dependencies = [
 
 [[package]]
 name = "erosion-native-host"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "erosion-ui",
  "serde_json",
@@ -250,7 +250,7 @@ dependencies = [
 
 [[package]]
 name = "erosion-ui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "erosion-view-macro",
  "serde",
@@ -260,7 +260,7 @@ dependencies = [
 
 [[package]]
 name = "erosion-view-macro"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -269,7 +269,7 @@ dependencies = [
 
 [[package]]
 name = "erosion-webview"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "erosion-build",
  "erosion-ui",
@@ -300,6 +300,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c"
 dependencies = [
  "simd-adler32",
+]
+
+[[package]]
+name = "field-catch-ar"
+version = "0.2.0"
+dependencies = [
+ "erosion-build",
+ "erosion-ui",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -573,6 +583,7 @@ dependencies = [
  "bip39",
  "erosion-native-host",
  "erosion-ui",
+ "field-catch-ar",
  "serde",
  "serde_json",
 ]

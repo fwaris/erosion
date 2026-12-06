@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' }
+
+ext.sampleName = 'Controls Gallery'
+ext.sampleScheme = 'Gallery'
+ext.sampleId = 'study.samples.gallery'
+ext.sampleSdk = 35
+ext.sampleTarget = 34
+ext.googleMaps = false
+apply from: rootProject.file('../../android/application.gradle')
+
+android.sourceSets.main.assets.srcDir rootProject.file('../assets/video')
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.6.1'
+    implementation 'androidx.media3:media3-ui:1.6.1'
+}

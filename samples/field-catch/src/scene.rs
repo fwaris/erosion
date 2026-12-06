@@ -1,10 +1,10 @@
 use super::*;
-use crate::ar::{ArField, ArFlightPath};
 use erosion_ui::map::{Map, MapOverlay, MapPin};
+use field_catch_ar::{FlightPath, Phase, Props};
 
 const AR_KEYFRAME_MS: u64 = 250;
 
-fn ar_flight_path(model: &Model, field: game::Field) -> Option<ArFlightPath> {
+fn ar_flight_path(model: &Model, field: game::Field) -> Option<FlightPath> {
     let Turn::InFlight { flight, .. } = model.game.turn()? else {
         return None;
     };
@@ -14,10 +14,10 @@ fn ar_flight_path(model: &Model, field: game::Field) -> Option<ArFlightPath> {
             let ms = (index * AR_KEYFRAME_MS).min(duration_ms);
             let (point, sample) = field.sample(flight, flight.launched_at.saturating_add(ms));
             let [east, north] = game::offsets(field.origin, point);
-            [east, sample.height, north]
+            [east, sample.height, north].into()
         })
         .collect();
-    Some(ArFlightPath {
+    Some(FlightPath {
         id: format!(
             "{}:{}:{}:{}",
             model.match_id,
@@ -28,9 +28,9 @@ fn ar_flight_path(model: &Model, field: game::Field) -> Option<ArFlightPath> {
         elapsed_ms: model
             .game_clock()
             .saturating_sub(flight.launched_at)
-            .min(duration_ms),
-        duration_ms,
-        step_ms: AR_KEYFRAME_MS,
+            .min(duration_ms) as i64,
+        duration_ms: duration_ms as i64,
+        step_ms: AR_KEYFRAME_MS as i64,
         points,
     })
 }
@@ -39,7 +39,7 @@ fn ar_flight_path(model: &Model, field: game::Field) -> Option<ArFlightPath> {
 pub(super) struct FieldScene {
     pub status: Option<String>,
     pub map: Map,
-    pub ar: Option<Control>,
+    pub ar: Option<Props>,
     pub distance: Option<String>,
 }
 pub(super) fn field_scene(model: &Model, field: game::Field) -> FieldScene {
@@ -94,37 +94,33 @@ pub(super) fn field_scene(model: &Model, field: game::Field) -> FieldScene {
                     let (point, sample) =
                         field.sample(flight, model.game_clock().saturating_add(80));
                     let [east, north] = game::offsets(anchor, point);
-                    Some([east, sample.height, north])
+                    Some([east, sample.height, north].into())
                 }
                 _ => None,
             };
-            let field = ArField {
-                ball: [e, height, n],
+            Props {
+                ball: [e, height, n].into(),
                 next_ball,
                 sample_ms: 80,
                 flight_path: ar_flight_path(model, field),
                 share_view: model.share_ar,
                 ball_radius_m: 0.35,
                 landing_beacon_radius_m: landing.map(|_| 2.0),
-                landing: landing.map(|p| game::offsets(anchor, p)),
-                observer: game::offsets(anchor, fix.point),
+                landing: landing.map(|p| game::offsets(anchor, p).into()),
+                observer: game::offsets(anchor, fix.point).into(),
                 latitude: fix.point.latitude,
                 longitude: fix.point.longitude,
                 fix_ms: if game::usable(fix, model.wall_ms) {
-                    fix.timestamp_ms
+                    fix.timestamp_ms as i64
                 } else {
                     0
                 },
                 phase: match model.game.turn() {
-                    Some(Turn::InFlight { .. }) => "flight",
-                    Some(Turn::CatchWindow { .. }) => "landed",
-                    _ => "aim",
+                    Some(Turn::InFlight { .. }) => Phase::Flight,
+                    Some(Turn::CatchWindow { .. }) => Phase::Landed,
+                    _ => Phase::Aim,
                 },
                 radius: game::RADIUS_M,
-            };
-            Control::NativeSurface {
-                renderer: "catch-field",
-                properties: serde_json::json!(field),
             }
         });
     let viewport = model.viewport.unwrap_or(Viewport {

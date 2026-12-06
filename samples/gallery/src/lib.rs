@@ -428,14 +428,4 @@ impl ErosionApp for Gallery {
 #[cfg(test)]
 mod tests;
 
-pub fn open(
-    directory: std::path::PathBuf,
-    snapshot: Option<Value>,
-) -> Result<Box<dyn erosion_ui::runtime::Application>, String> {
-    Ok(Box::new(erosion_ui::app::AppAdapter::new(Gallery::open(
-        directory, snapshot,
-    ))))
-}
-
-#[cfg(any(target_os = "android", target_os = "ios"))]
-erosion_native_host::export_app!("gallery", open);
+erosion_ui::erosion_app!("gallery", Gallery::open);

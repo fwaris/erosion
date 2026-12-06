@@ -1,0 +1,63 @@
+[package]
+name = "field-catch-ar"
+version.workspace = true
+edition = "2021"
+license.workspace = true
+publish = false
+
+[dependencies]
+erosion-ui = { path = "../../../../framework" }
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+
+[build-dependencies]
+erosion-build = { path = "../../../../build-tool" }
+
+[package.metadata.erosion.plugin]
+version = 1
+id = "com.erosion.fieldcatch.ar"
+android = { sources = "android" }
+ios = { sources = "ios" }
+
+[[package.metadata.erosion.plugin.controls]]
+name = "field"
+version = 1
+children = false
+android = "com.erosion.fieldcatch.FieldArPlugin"
+ios = "FieldArPlugin"
+events = {}
+
+[package.metadata.erosion.plugin.controls.props]
+ball = "Position"
+next_ball = "Position?"
+sample_ms = "i64"
+flight_path = "FlightPath?"
+share_view = "bool"
+ball_radius_m = "f64"
+landing_beacon_radius_m = "f64?"
+landing = "GroundPoint?"
+observer = "GroundPoint"
+latitude = "f64"
+longitude = "f64"
+fix_ms = "i64"
+phase = "Phase"
+radius = "f64"
+
+[package.metadata.erosion.plugin.controls.enums]
+Phase = ["Aim", "Flight", "Landed"]
+
+[package.metadata.erosion.plugin.controls.records.Position]
+east = "f64"
+up = "f64"
+north = "f64"
+
+[package.metadata.erosion.plugin.controls.records.GroundPoint]
+east = "f64"
+north = "f64"
+
+[package.metadata.erosion.plugin.controls.records.FlightPath]
+id = "string"
+elapsed_ms = "i64"
+duration_ms = "i64"
+step_ms = "i64"
+points = "Position[]"

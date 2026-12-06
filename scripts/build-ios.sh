@@ -1,8 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for app in Gallery FallingBlocks FieldCatch; do
+for sample in gallery falling-blocks field-catch; do
+  case "$sample" in
+    gallery) app=Gallery ;;
+    falling-blocks) app=FallingBlocks ;;
+    field-catch) app=FieldCatch ;;
+  esac
   bash scripts/prepare-ios.sh "$app"
-  xcodebuild -project "ios/$app.xcodeproj" -scheme "$app" -configuration Release \
-    -destination 'generic/platform=iOS Simulator' -derivedDataPath "build/ios/$app" ARCHS=arm64 "FIELD_CATCH_BROKER=${FIELD_CATCH_BROKER:-}" build
+  xcodebuild -project "samples/$sample/ios/$app.xcodeproj" -scheme "$app" -configuration Release \
+    -destination 'generic/platform=iOS Simulator' -derivedDataPath "samples/$sample/build/ios" ARCHS=arm64 "FIELD_CATCH_BROKER=${FIELD_CATCH_BROKER:-}" build
 done

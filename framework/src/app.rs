@@ -6,7 +6,8 @@ use crate::{
 };
 pub use crate::channel::{AppSender, TrySendError};
 use crate::channel::Inbox;
-use serde_json::Value;
+/// JSON snapshot supplied by the host when opening an app.
+pub use serde_json::Value as Snapshot;
 use std::sync::Arc;
 
 /// Implement this when an app needs native callbacks or runtime hooks.
@@ -20,8 +21,8 @@ pub trait ErosionApp: Send {
     /// The old sender is closed before this hook runs. Release attachment-owned work here.
     fn on_detach(&mut self) {}
     fn on_host_event(&mut self, _event: HostEvent) {}
-    fn snapshot(&self) -> Value {
-        Value::Null
+    fn snapshot(&self) -> Snapshot {
+        Snapshot::Null
     }
     fn navigation(&self) -> Navigation {
         Navigation::default()
@@ -96,7 +97,7 @@ impl<A: ErosionApp> Application for AppAdapter<A> {
     fn screen(&self) -> Screen {
         self.mounted.render(self.app.view())
     }
-    fn snapshot(&self) -> Value {
+    fn snapshot(&self) -> Snapshot {
         self.app.snapshot()
     }
     fn navigation(&self) -> Navigation {
@@ -141,9 +142,65 @@ pub fn single_screen<M: Send, Msg: Clone + Send>(
     })
 }
 
-/// Register a single-screen app using its initial model, update function and view.
+/// Register an app with the native host. Use one registration per app crate.
+///
+/// For a single screen, pass an initializer, a pure update function and a view.
+/// Its native name is `app-<Cargo package name>`.
+///
+/// ```
+/// use erosion_ui::{declarative::screen, erosion_app};
+/// erosion_app!(u32::default, |count, _: ()| count + 1, |_| screen("Counter"));
+/// ```
+///
+/// For an [`ErosionApp`], pass the native app name and a constructor taking a
+/// storage directory and an optional [`Snapshot`]. This form also defines a public
+/// `open(directory, snapshot)` factory in the invoking module for use in Rust tests.
+/// Use the same name in Android's `rust.app` metadata and iOS's `RustApp` setting.
+///
+/// ```
+/// use erosion_ui::{app::{ErosionApp, Snapshot}, declarative::{screen, ViewScreen}, erosion_app};
+/// use std::path::PathBuf;
+///
+/// struct Notes { directory: PathBuf, saved: Snapshot }
+/// impl Notes {
+///     fn restore(directory: PathBuf, snapshot: Option<Snapshot>) -> Self {
+///         Self { directory, saved: snapshot.unwrap_or_default() }
+///     }
+/// }
+/// impl ErosionApp for Notes {
+///     type Msg = ();
+///     fn update(&mut self, _: ()) {}
+///     fn view(&self) -> ViewScreen<()> { screen(self.directory.to_string_lossy().as_ref()) }
+///     fn snapshot(&self) -> Snapshot { self.saved.clone() }
+/// }
+/// erosion_app!("notes", Notes::restore);
+///
+/// let app = open("notes-dir".into(), Some(Snapshot::from(3))).unwrap();
+/// assert_eq!(app.screen().title, "notes-dir");
+/// assert_eq!(app.snapshot(), Snapshot::from(3));
+/// ```
 #[macro_export]
 macro_rules! erosion_app {
+    ($name:expr, $constructor:expr $(,)?) => {
+        /// Open this app through the same adapter used by the native host.
+        pub fn open(
+            directory: ::std::path::PathBuf,
+            snapshot: ::std::option::Option<$crate::app::Snapshot>,
+        ) -> ::std::result::Result<
+            ::std::boxed::Box<dyn $crate::runtime::Application>,
+            ::std::string::String,
+        > {
+            let construct: fn(
+                ::std::path::PathBuf,
+                ::std::option::Option<$crate::app::Snapshot>,
+            ) -> _ = $constructor;
+            let app = construct(directory, snapshot);
+            ::std::result::Result::Ok(::std::boxed::Box::new($crate::app::AppAdapter::new(app)))
+        }
+
+        #[cfg(any(target_os = "android", target_os = "ios"))]
+        ::erosion_native_host::export_app!($name, open);
+    };
     ($init:expr, $update:expr, $view:expr $(,)?) => {
         const _: fn() -> Box<dyn $crate::runtime::Application> = {
             fn open_app() -> Box<dyn $crate::runtime::Application> {

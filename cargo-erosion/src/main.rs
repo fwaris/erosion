@@ -322,6 +322,10 @@ mod tests {
             fs::read_to_string(root.path().join("app-name.txt")).unwrap(),
             "Field Counter"
         );
+        // Both native hosts must request the name registered by the Rust entry point.
+        for file in ["src/lib.rs", "android/app/src/main/AndroidManifest.xml", "ios/project.yml"] {
+            assert!(fs::read_to_string(root.path().join(file)).unwrap().contains("\"app-counter\""), "{file}");
+        }
         for file in ["android/app/build.gradle", "ios/project.yml"] {
             assert!(
                 fs::read_to_string(root.path().join(file))

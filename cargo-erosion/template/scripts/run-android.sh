@@ -13,7 +13,7 @@ framework=$(cargo run --quiet --locked --example erosion-root)
 source "$framework/scripts/android-env.sh"
 if [[ $build_only == false ]]; then "$adb" get-state; fi
 bash "$framework/scripts/build-native-android.sh" '@PACKAGE@' "$PWD/build/android/jni"
-bash "$framework/android/mobile/gradlew" -p "$PWD/android" "-PerosionRoot=$framework" :app:assembleDebug
+bash "$framework/framework/android/gradlew" -p "$PWD/android" "-PerosionRoot=$framework" :app:assembleDebug
 apk="android/app/build/outputs/apk/debug/app-debug.apk"
 if [[ $build_only == true ]]; then echo "$apk"; exit 0; fi
 "$adb" install -r "$apk"

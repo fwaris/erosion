@@ -8,7 +8,7 @@ targets:
     platform: iOS
     sources:
       - generated/App-plugins
-      - generated/framework/ios/Host
+      - generated/framework/framework/ios/Host
       - Assets.xcassets
     dependencies:
       - framework: generated/App.xcframework

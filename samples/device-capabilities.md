@@ -4,7 +4,7 @@ Controls Gallery → Device utilities exercises clipboard, Keychain/Keystore, au
 
 ## Enable capabilities in a framework sample
 
-Use a small `.xcconfig` under `ios/config` named for the capitalized Android Gradle module (for example, `gallery` → `Gallery.xcconfig`). The Gradle build reads the same simple `NAME = value` declarations as Xcode. Set the iOS target's Debug and Release config files to this file, apply the `DeviceCapabilities` XcodeGen template and expose `MRustCapabilities` and the applicable usage-description settings in the target Info properties, as in Gallery and Field Catch. The standalone counter has its own Gradle and XcodeGen projects. When adding a capability there, use the sample manifest, usage descriptions, and platform dependencies for that feature as a reference. Once the host supports it, another Rust screen in the same app can use it too.
+Use a small `.xcconfig` under the sample’s `ios/config` named for its iOS scheme (for example, `gallery` → `Gallery.xcconfig`). The Gradle build reads the same simple `NAME = value` declarations as Xcode. Set the iOS target's Debug and Release config files to this file, apply the `DeviceCapabilities` XcodeGen template and expose `MRustCapabilities` and the applicable usage-description settings in the target Info properties, as in Gallery and Field Catch. The standalone counter has its own Gradle and XcodeGen projects. When adding a capability there, use the sample manifest, usage descriptions, and platform dependencies for that feature as a reference. Once the host supports it, another Rust screen in the same app can use it too.
 
 | Setting | Meaning |
 |---|---|

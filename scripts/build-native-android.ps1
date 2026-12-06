@@ -12,7 +12,7 @@ cargo run --quiet --locked --manifest-path "$framework/build-tool/Cargo.toml" --
 if ($LASTEXITCODE) { throw 'Native plugin registration failed' }
 $archive="lib"+$Package.Replace("-", "_")+".a"
 New-Item -Force -ItemType Directory "$out/classes","$out/headers" | Out-Null
-& "$jbin/javac" --release 8 -h "$out/headers" -d "$out/classes" "$framework/android/src/dev/erosion/host/ErosionBridge.java"
+& "$jbin/javac" --release 8 -h "$out/headers" -d "$out/classes" "$framework/framework/android/src/dev/erosion/host/ErosionBridge.java"
 foreach($pair in @(@('aarch64-linux-android','arm64-v8a'),@('x86_64-linux-android','x86_64'))){
     $triple,$abi=$pair
     cargo build --locked --release --target $triple -p $Package --target-dir "$PWD/target"
@@ -20,5 +20,5 @@ foreach($pair in @(@('aarch64-linux-android','arm64-v8a'),@('x86_64-linux-androi
     # Upgraded apps may still have the previous host library in their generated JNI directory.
     $legacyLibrary = Join-Path $out "lib/$abi/libstudy.so"
     if (Test-Path -LiteralPath $legacyLibrary) { Remove-Item -LiteralPath $legacyLibrary }
-    & "$ndk/toolchains/llvm/prebuilt/windows-x86_64/bin/clang.exe" "--target=${triple}28" -shared -O2 '-Wl,-z,max-page-size=16384' '-Wl,--exclude-libs,ALL' '-Wl,--strip-all' "-I$framework/native-host" "-I$out/headers" "$framework/android/bridge.c" "target/$triple/release/$archive" -ldl -lm -llog -o "$out/lib/$abi/liberosion.so"
+    & "$ndk/toolchains/llvm/prebuilt/windows-x86_64/bin/clang.exe" "--target=${triple}28" -shared -O2 '-Wl,-z,max-page-size=16384' '-Wl,--exclude-libs,ALL' '-Wl,--strip-all' "-I$framework/native-host" "-I$out/headers" "$framework/framework/android/bridge.c" "target/$triple/release/$archive" -ldl -lm -llog -o "$out/lib/$abi/liberosion.so"
 }

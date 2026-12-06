@@ -136,11 +136,11 @@ impl Contract {
             writeln!(s, "{k}({}),", ty(t, 0))?
         }
         s.push_str("}\n");
-        writeln!(s,"pub struct Contract; impl erosion_ui::declarative::ControlContract for Contract {{ type Event=Event;type Props=Props; const LIBRARY:&'static str={library:?}; const CONTROL:&'static str={:?};const VERSION:u32={};fn decode(name:&str,payload:&serde_json::Value)->serde_json::Result<Event>{{ match name {{",self.name,self.version)?;
+        writeln!(s,"pub struct Contract; impl erosion_ui::declarative::ControlContract for Contract {{ type Event=Event;type Props=Props; const LIBRARY:&'static str={library:?}; const CONTROL:&'static str={:?};const VERSION:u32={};fn decode(name:&str,_payload:&serde_json::Value)->serde_json::Result<Event>{{ match name {{",self.name,self.version)?;
         for k in self.events.keys() {
             writeln!(
                 s,
-                "{k:?}=>serde_json::from_value(payload.clone()).map(Event::{k}),"
+                "{k:?}=>serde_json::from_value(_payload.clone()).map(Event::{k}),"
             )?
         }
         s.push_str("_=>Err(serde::de::Error::custom(\"unknown control event\")), } } }\n");

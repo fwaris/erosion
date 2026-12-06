@@ -7,9 +7,10 @@ case "${1:-}" in
   field-catch) scheme=FieldCatch; bundle=com.erosion.fieldcatch ;;
   *) usage ;;
 esac
+sample=$1
 shift
 cd "$(dirname "$0")/.."
-args=(-project "ios/$scheme.xcodeproj" -scheme "$scheme" -configuration Debug -derivedDataPath build/ios/$scheme
+args=(-project "samples/$sample/ios/$scheme.xcodeproj" -scheme "$scheme" -configuration Debug -derivedDataPath "samples/$sample/build/ios"
       "FIELD_CATCH_BROKER=${FIELD_CATCH_BROKER:-}")
 if [[ -n "${FIELD_CATCH_DEVICE_BROKER:-}" ]]; then args+=("FIELD_CATCH_DEVICE_BROKER=$FIELD_CATCH_DEVICE_BROKER"); fi
 if [[ "${1:-}" == --device ]]; then
@@ -18,7 +19,7 @@ if [[ "${1:-}" == --device ]]; then
   : "${DEVELOPMENT_TEAM:?Set DEVELOPMENT_TEAM to your Apple development team ID}"
   bash scripts/prepare-ios.sh "$scheme"
   xcodebuild "${args[@]}" -destination "id=$device" -allowProvisioningUpdates "DEVELOPMENT_TEAM=$DEVELOPMENT_TEAM" build
-  xcrun devicectl device install app --device "$device" "build/ios/$scheme/Build/Products/Debug-iphoneos/$scheme.app"
+  xcrun devicectl device install app --device "$device" "samples/$sample/build/ios/Build/Products/Debug-iphoneos/$scheme.app"
   xcrun devicectl device process launch --terminate-existing --device "$device" "$bundle"
 else
   [[ $# -le 1 ]] || usage
@@ -29,6 +30,6 @@ else
   xcrun simctl bootstatus "$device" -b
   bash scripts/prepare-ios.sh "$scheme"
   xcodebuild "${args[@]}" -destination "id=$device" build
-  xcrun simctl install "$device" "build/ios/$scheme/Build/Products/Debug-iphonesimulator/$scheme.app"
+  xcrun simctl install "$device" "samples/$sample/build/ios/Build/Products/Debug-iphonesimulator/$scheme.app"
   xcrun simctl launch --terminate-running-process "$device" "$bundle"
 fi

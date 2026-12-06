@@ -1,4 +1,5 @@
 use erosion_ui::{
+    app::ErosionApp,
     declarative::{button, screen, text, ViewScreen},
     design::Role,
     erosion_app,
@@ -23,16 +24,24 @@ fn update(model: &Model, msg: Msg) -> Model {
     }
 }
 
-fn view(model: &Model) -> ViewScreen<Msg> {
-    view! {
-        screen(include_str!("../app-name.txt")) {
-            text("count", format!("Count: {}", model.count), Role::Title);
-            button("increment", "Increment").on_press(Msg::Increment);
+impl ErosionApp for Model {
+    type Msg = Msg;
+
+    fn update(&mut self, msg: Msg) {
+        *self = update(self, msg);
+    }
+
+    fn view(&self) -> ViewScreen<Msg> {
+        view! {
+            screen(include_str!("../app-name.txt")) {
+                text("count", format!("Count: {}", self.count), Role::Title);
+                button("increment", "Increment").on_press(Msg::Increment);
+            }
         }
     }
 }
 
-erosion_app!(Model::default, update, view);
+erosion_app!("app-@PACKAGE@", |_directory, _snapshot| Model::default());
 
 #[cfg(test)]
 mod tests {

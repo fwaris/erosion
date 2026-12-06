@@ -1,0 +1,68 @@
+name: Gallery
+include: [../../../framework/ios/common.yml]
+targets:
+  Gallery:
+    templates: [DeviceCapabilities]
+    type: application
+    configFiles:
+      Debug: config/Gallery.xcconfig
+      Release: config/Gallery.xcconfig
+    platform: iOS
+    sources:
+      - generated/Gallery-plugins
+      - ../../../framework/ios/Host
+      - Assets.xcassets
+      - path: ../assets/gallery_mark.png
+        buildPhase: resources
+      - path: ../assets/video/orbit_lines.mp4
+        buildPhase: resources
+    dependencies:
+      - framework: generated/Gallery.xcframework
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: study.samples.gallery
+        SWIFT_OBJC_BRIDGING_HEADER: ../../../native-host/ErosionBridge.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: "Controls Gallery"
+    info:
+      path: generated/Gallery-Info.plist
+      properties:
+        RustApp: "gallery"
+        MRustCapabilities: "$(MRUST_CAPABILITIES)"
+        NSFaceIDUsageDescription: "$(MRUST_FACE_USAGE)"
+        CFBundleDisplayName: "Controls Gallery"
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default
+                UISceneDelegateClassName: "$(PRODUCT_MODULE_NAME).AppScene"
+  GalleryTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [../../ios/SampleTests.swift, CanvasPathTests.swift, SubscriptionTests.swift, MapControlTests.swift]
+    dependencies:
+      - target: Gallery
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: study.tests.gallery
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Gallery.app/Gallery"
+        BUNDLE_LOADER: "$(BUILT_PRODUCTS_DIR)/Gallery.app/Gallery"
+  GalleryNavigationTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [GalleryNavigationTests.swift]
+    dependencies:
+      - target: Gallery
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: study.tests.gallery.navigation
+schemes:
+  Gallery:
+    build:
+      targets:
+        Gallery: all
+    test:
+      targets: [GalleryTests, GalleryNavigationTests]

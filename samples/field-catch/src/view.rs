@@ -261,7 +261,7 @@ impl Model {
                         if matches!(self.ar, ArMode::Preparing { .. }) {
                             text("handoff", "Preparing rear camera…", Role::Secondary);
                         } else if let Some(surface) = scene.ar {
-                            from_node(surface.key("ar-field")).flexible();
+                            field_catch_ar::field_view("ar-field", surface).flexible();
                         }
                     }
                 }

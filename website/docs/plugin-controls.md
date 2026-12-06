@@ -35,6 +35,10 @@ The carousel manifest declares a versioned contract in TOML. Its props describe 
 3. Implement a native factory for each platform. Implement the generated Java `TypedFactory` or Swift `…BindingsFactory`. Its `makeControl` method receives a typed event sender and creates one native view per mount. Implement the generated Java `TypedMount` and Swift `…BindingsMount` interfaces to receive decoded props. Use the generated event sender for callbacks. For a container, arrange the supplied keyed slot views. Erosion creates and updates the controls within each slot.
 4. Keep view construction, prop updates, and disposal separate. Apply changed props without emitting user gestures. Release delegates, tasks, and listeners on disposal. A sink belongs to its specific mount. Callbacks queued by a removed view cannot target a replacement that happens to reuse its key.
 
+## Connect a mount to an app-owned service
+
+A path dependency inside your app can provide a control using the same plugin manifest and registration as a shared library. When a mount needs an app-owned service, override `configureControlFactory` in the Android activity or iOS host extension. Recognize your generated registry’s factory by its native type and return a factory configured with the service. Forward other factories to the default implementation. This hook runs for each new mount. Ordinary prop updates retain the existing mount. Field Catch uses it to send camera frames directly to its current RTC session and ignores stop requests from retired mounts.
+
 ## Embed a document
 
 ```rust

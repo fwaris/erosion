@@ -1,0 +1,9 @@
+plugins { id 'com.android.application' }
+
+ext.sampleName = 'Falling Blocks'
+ext.sampleScheme = 'FallingBlocks'
+ext.sampleId = 'study.samples.blocks'
+ext.sampleSdk = 35
+ext.sampleTarget = 34
+ext.googleMaps = false
+apply from: rootProject.file('../../android/application.gradle')

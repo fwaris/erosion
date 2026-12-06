@@ -2,6 +2,8 @@
 
 Start in `src/lib.rs`. The counter lives in `Model`. Tapping **Increment** sends `Msg::Increment` to `update`, which returns the next model. The `view` function renders the count from that model.
 
+The starter registers its `ErosionApp` with `erosion_app!`. Its constructor receives the app storage directory and optional saved snapshot. Add navigation, commands, or lifecycle hooks to the same trait implementation as the app grows. Keep the registration name `app-@PACKAGE@` aligned with both native projects.
+
 Run commands from the repository root. The launch scripts find the pinned Erosion checkout through Cargo. Anyone cloning this app can use the scripts with the toolchains below. The generator is only needed when creating a new app.
 
 | Task | Command |

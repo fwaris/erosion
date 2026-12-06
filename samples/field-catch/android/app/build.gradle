@@ -1,0 +1,60 @@
+plugins { id 'com.android.application' }
+
+ext.sampleName = 'Field Catch'
+ext.sampleScheme = 'FieldCatch'
+ext.sampleId = 'com.erosion.fieldcatch'
+ext.sampleSdk = 36
+ext.sampleTarget = 36
+def mapKeyFile = new File(System.getProperty('user.home'), '.config/erosion/android_map_key.txt')
+ext.googleMaps = mapKeyFile.isFile()
+apply from: rootProject.file('../../android/application.gradle')
+
+android {
+    defaultConfig {
+        versionCode 4
+        manifestPlaceholders.hostActivity = 'com.erosion.fieldcatch.FieldCatchActivity'
+        if (googleMaps) {
+            def key = mapKeyFile.getText('UTF-8').trim()
+            if (!(key ==~ /AIza[A-Za-z0-9_-]{35}/)) throw new GradleException("Invalid Maps API key in $mapKeyFile")
+            manifestPlaceholders.googleMapsKey = key
+        }
+        if (providers.gradleProperty('arCameraTest').isPresent()) testInstrumentationRunner 'com.erosion.fieldcatch.ArCameraProbe'
+    }
+    sourceSets.main.manifest.srcFile 'src/main/AndroidManifest.xml'
+    if (!googleMaps) sourceSets.main.assets.srcDir 'src/maplibre/assets'
+    if (providers.gradleProperty('erosionPlay').isPresent()) buildTypes.release.signingConfig = null
+}
+logger.lifecycle('Field Catch maps: ' + (googleMaps ? 'Google Maps' : 'MapLibre'))
+dependencies {
+    implementation 'com.gorisse.thomas.sceneform:core:1.24.0'
+}
+
+def firebaseConfig = new File(System.getProperty('user.home'), '.config/erosion/field-catch-firebase.json')
+def broker = providers.environmentVariable('FIELD_CATCH_BROKER').orNull ?: (firebaseConfig.isFile() ? 'firebase' : 'local')
+if (!(broker in ['local', 'firebase'])) {
+    throw new GradleException('FIELD_CATCH_BROKER must be local or firebase')
+}
+def input = broker == 'firebase'
+    ? firebaseConfig
+    : rootProject.file('../config/field-catch.json')
+def assets = layout.buildDirectory.dir('generated/fieldCatchBroker')
+def generateBroker = tasks.register('generateFieldCatchBroker') {
+    inputs.property('broker', broker)
+    inputs.files(input)
+    outputs.dir(assets)
+    doLast {
+        if (!input.isFile()) throw new GradleException("Missing Field Catch configuration at ${input}")
+        logger.lifecycle("Field Catch broker: ${broker}")
+        def fields = new groovy.json.JsonSlurper().parse(input)
+        if (broker == 'firebase' && (!fields.webApiKey || !fields.projectId || (!fields.databaseUrl && !fields.region) || fields.localEndpoint)) {
+            throw new GradleException('Firebase config requires webApiKey, projectId, databaseUrl or region, and an empty localEndpoint')
+        }
+        project.copy {
+            from input
+            into assets.get().asFile
+            rename { 'field-catch.json' }
+        }
+    }
+}
+android.sourceSets.main.assets.srcDir(assets)
+tasks.named('preBuild').configure { dependsOn generateBroker }

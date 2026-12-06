@@ -1,3 +1,4 @@
+use erosion_ui::app::AppAdapter;
 use erosion_ui::runtime::Application;
 use super::*;
 use crate::call::CallSignal;

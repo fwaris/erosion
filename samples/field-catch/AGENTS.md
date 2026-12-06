@@ -8,7 +8,7 @@ Test creation and joining on the same broker first. For cellular verification, b
 
 ## Android signing for tester and store updates
 
-For every Field Catch Android build, including local side-by-side installs, use the provider selection in `android/mobile/build.gradle`: use Google Maps when `~/.config/erosion/android_map_key.txt` exists and MapLibre when it is absent. Keep the key private. If Google Maps reports an authorization failure, check the installed package name and signing SHA-1 against the key’s Android restrictions. Keep the selected provider while diagnosing the failure.
+For every Field Catch Android build, including local side-by-side installs, use the provider selection in `samples/field-catch/android/app/build.gradle`: use Google Maps when `~/.config/erosion/android_map_key.txt` exists and MapLibre when it is absent. Keep the key private. If Google Maps reports an authorization failure, check the installed package name and signing SHA-1 against the key’s Android restrictions. Keep the selected provider while diagnosing the failure.
 
 Use the existing Google Play app `com.erosion.fieldcatch` for tester updates that need the store identity, including Google Maps tests. Increment the version code, build the release bundle with `-PerosionPlay=true`, sign the AAB with the existing Field Catch upload key, and verify its certificate against the preceding upload. Distribute it through the same app’s **Internal testing** track. Google Play signs the device APKs with the app-signing key, which also applies when promoting that release to production.
 

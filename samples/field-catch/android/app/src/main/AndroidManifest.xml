@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-feature android:name="android.hardware.camera" android:required="false"/>
+  <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
+  <uses-feature android:name="android.hardware.camera.ar" android:required="false"/>
+  <application android:networkSecurityConfig="@xml/field_catch_network" android:supportsRtl="true" android:label="${appName}" android:icon="@drawable/app_icon"
+      android:theme="@android:style/Theme.Material.Light" android:enableOnBackInvokedCallback="true">
+    <meta-data android:name="rust.app" android:value="${rustApp}"/>
+    <meta-data android:name="rust.capabilities" android:value="${capabilities}"/>
+    <meta-data android:name="com.google.ar.core" android:value="optional"/>
+    <activity android:name="${hostActivity}" android:exported="true"
+        android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|uiMode"
+        android:windowSoftInputMode="adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

@@ -9,6 +9,8 @@ Build native iOS and Android apps in Rust. Erosion renders your screens with UIK
 
 [![Field Catch on iPhone shows a kick aimed across the map. On Android, Falling Blocks shows a game in progress, and Controls Gallery shows a live price chart, 3D terrain, a video player, and a carousel.](website/docs/assets/sample-montage.webp)](https://fwaris.github.io/erosion-site/samples.html)
 
+**Erosion 0.2.0** adds named app registration and moves Field Catch’s AR renderer into a typed app-local plugin. See the [release notes and migration guide](https://fwaris.github.io/erosion-site/release-0.2.0.html).
+
 ## Example: Build a counter
 
 | iOS | Android |
@@ -20,7 +22,7 @@ Build native iOS and Android apps in Rust. Erosion renders your screens with UIK
 With the [platform toolchains installed](https://fwaris.github.io/erosion-site/getting-started.html), install the generator and create a standalone repository:
 
 ```sh
-cargo install --git https://github.com/fwaris/erosion.git --branch main --locked cargo-erosion
+cargo install --git https://github.com/fwaris/erosion.git --tag v0.2.0 --locked cargo-erosion
 cargo erosion new counter --id com.example.counter --name Counter
 cd counter
 ```
@@ -31,6 +33,7 @@ The starter has one button. In `src/lib.rs`, replace everything above `#[cfg(tes
 
 ```rust
 use erosion_ui::{
+    app::ErosionApp,
     declarative::{button, row, screen, scroll, text, ViewScreen},
     design::Role,
     erosion_app, view,
@@ -55,22 +58,32 @@ fn update(model: &Model, msg: Msg) -> Model {
     Model { count }
 }
 
-fn view(model: &Model) -> ViewScreen<Msg> {
-    view! {
-        screen("Counter") {
-            scroll("content") {
-                text("count", format!("Count: {}", model.count), Role::Title);
-                row("actions") {
-                    button("increment", "Increment").on_press(Msg::Increment);
-                    button("decrement", "Decrement").on_press(Msg::Decrement);
+impl ErosionApp for Model {
+    type Msg = Msg;
+
+    fn update(&mut self, msg: Msg) {
+        *self = update(self, msg);
+    }
+
+    fn view(&self) -> ViewScreen<Msg> {
+        view! {
+            screen("Counter") {
+                scroll("content") {
+                    text("count", format!("Count: {}", self.count), Role::Title);
+                    row("actions") {
+                        button("increment", "Increment").on_press(Msg::Increment);
+                        button("decrement", "Decrement").on_press(Msg::Decrement);
+                    }
                 }
             }
         }
     }
 }
 
-erosion_app!(Model::default, update, view);
+erosion_app!("app-counter", |_directory, _snapshot| Model::default());
 ```
+
+The constructor receives the storage directory and optional saved snapshot. Add lifecycle, command, or navigation hooks to the same `ErosionApp` implementation as the app grows.
 
 ### 3. Run it
 

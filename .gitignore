@@ -5,7 +5,7 @@ build/
 /public/
 
 # Android SDK, Gradle, and native build intermediates
-/android/mobile/local.properties
+/samples/*/android/local.properties
 .gradle/
 .cxx/
 .externalNativeBuild/
@@ -15,8 +15,8 @@ build/
 *.keystore
 
 # Generated XcodeGen project, derived data, and per-user Xcode state
-/ios/*.xcodeproj/
-/ios/generated/
+/samples/*/ios/*.xcodeproj/
+/samples/*/ios/generated/
 DerivedData/
 xcuserdata/
 *.xcuserstate

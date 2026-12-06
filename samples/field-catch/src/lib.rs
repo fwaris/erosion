@@ -1,4 +1,3 @@
-mod ar;
 mod call;
 use call::Call;
 mod game;
@@ -24,7 +23,7 @@ use protocol::{
 mod scene;
 mod spark;
 mod view;
-use erosion_ui::{capabilities::Coordinate, app::{AppAdapter, ErosionApp}, design::Point};
+use erosion_ui::{capabilities::Coordinate, app::ErosionApp, design::Point};
 const TERMS_VERSION: &str = "2026-11-27";
 
 #[derive(Clone, Copy, PartialEq)]
@@ -1312,18 +1311,19 @@ mod ar_tests {
             fn surface(app: &Model) -> Value {
                 fn find(v: &Value) -> Option<&Value> {
                     if v["key"] == "ar-field" {
-                        assert_eq!(v["renderer"], "catch-field");
-                        return v.get("properties");
+                        assert_eq!(v["library"], "com.erosion.fieldcatch.ar");
+                        assert_eq!(v["control"], "field");
+                        return v.get("props");
                     }
                     v.get("children")?.as_array()?.iter().find_map(find)
                 }
                 find(&json!(app.screen())["root"]).unwrap().clone()
             }
             let rest = surface(&app);
-            assert_eq!(rest["phase"], "aim");
-            assert!(rest.get("landing_beacon_radius_m").is_none());
-            assert!(rest.get("landing").is_none());
-            assert_eq!(rest["ball"][1], 0.);
+            assert_eq!(rest["phase"], "Aim");
+            assert!(rest["landing_beacon_radius_m"].is_null());
+            assert!(rest["landing"].is_null());
+            assert_eq!(rest["ball"]["up"], 0.);
             app.game = game::step_match(
                 app.game,
                 MatchEvent::Player(
@@ -1337,11 +1337,11 @@ mod ar_tests {
             );
             app.now = 600;
             let flying = surface(&app);
-            assert_eq!(flying["phase"], "flight");
+            assert_eq!(flying["phase"], "Flight");
             assert_eq!(flying["ball_radius_m"], rest["ball_radius_m"]);
-            assert!(flying.get("landing_beacon_radius_m").is_none());
-            assert!(flying.get("landing").is_none());
-            assert!(flying["ball"][1].as_f64().unwrap() > 0.);
+            assert!(flying["landing_beacon_radius_m"].is_null());
+            assert!(flying["landing"].is_null());
+            assert!(flying["ball"]["up"].as_f64().unwrap() > 0.);
             assert_ne!(flying["next_ball"], flying["ball"]);
             let path = &flying["flight_path"];
             assert_eq!(path["elapsed_ms"], 500);
@@ -1349,7 +1349,7 @@ mod ar_tests {
             let points = path["points"].as_array().unwrap();
             assert_eq!(points.len(), 37);
             assert_eq!(points[2], flying["ball"]);
-            assert_eq!(points.last().unwrap()[1], 0.);
+            assert_eq!(points.last().unwrap()["up"], 0.);
             app.now = 850;
             let later = surface(&app);
             assert_eq!(later["flight_path"]["id"], path["id"]);
@@ -1357,11 +1357,11 @@ mod ar_tests {
             assert_eq!(later["flight_path"]["points"], path["points"]);
             app.game = game::step_match(app.game, MatchEvent::ClockAdvanced, 10_100);
             let landed = surface(&app);
-            assert_eq!(landed["phase"], "landed");
+            assert_eq!(landed["phase"], "Landed");
             assert_eq!(landed["ball_radius_m"], flying["ball_radius_m"]);
             assert!(landed["landing_beacon_radius_m"].as_f64().unwrap() > landed["ball_radius_m"].as_f64().unwrap());
-            assert!(surface(&app)["landing"].is_array());
-            assert!(surface(&app).get("flight_path").is_none());
+            assert!(surface(&app)["landing"].is_object());
+            assert!(surface(&app)["flight_path"].is_null());
             let before = serde_json::to_value(&app.game).unwrap();
             app.message(Msg::BackToMap);
             assert!(app.ar == ArMode::Map);
@@ -1377,9 +1377,4 @@ mod ar_tests {
     }
 }
 
-pub fn open(directory: std::path::PathBuf, _snapshot: Option<Value>) -> Result<Box<dyn erosion_ui::runtime::Application>, String> {
-    Ok(Box::new(AppAdapter::new(FieldCatch::open(directory))))
-}
-
-#[cfg(any(target_os = "android", target_os = "ios"))]
-erosion_native_host::export_app!("field-catch", open);
+erosion_ui::erosion_app!("field-catch", |directory, _snapshot| FieldCatch::open(directory));

@@ -1,5 +1,7 @@
 # Getting started
 
+For existing apps, see the [0.2.0 migration guide](release-0.2.0.md).
+
 ## Create a standalone app
 
 Your first app is a counter with one button. You can run its Rust test as soon as you have Git and Rust installed. To see the button on a phone, you’ll also need the tools for that platform.
@@ -7,7 +9,7 @@ Your first app is a counter with one button. You can run its Rust test as soon a
 Run the commands below from the directory where you keep your projects. The first command installs the generator from Erosion’s main branch. The second creates a Git repository named `hello-mobile`. Choose your own identifier if you intend to distribute the app. Erosion uses it for both the Android application ID and the iOS bundle identifier.
 
 ```sh
-cargo install --git https://github.com/fwaris/erosion.git --branch main --locked cargo-erosion
+cargo install --git https://github.com/fwaris/erosion.git --tag v0.2.0 --locked cargo-erosion
 cargo erosion new hello-mobile --id com.example.hellomobile --name "Hello Mobile"
 cd hello-mobile
 cargo test --locked
@@ -61,10 +63,10 @@ To explore the three framework examples, clone the Erosion repository and run th
 
 ## Upgrade a generated app
 
-1. In the app's Cargo.toml, set both Erosion Git dependencies to the same new commit. Run `cargo update -p erosion-ui -p erosion-native-host` and commit Cargo.lock. Preserve the Rust package name, Android application ID, iOS bundle ID, and app data keys so the installed app upgrades in place.
-2. Replace `study.mobile.StudyActivity` with `dev.erosion.host.ErosionActivity` in the Android manifest and in the component launched by `scripts/run-android.ps1`. Keep the existing `rust.app` metadata. For custom JNI callers, the bridge class is `dev.erosion.host.ErosionBridge` and its shared library is `liberosion.so`.
-3. In the XcodeGen project, replace the individual framework Swift source entries with one source directory, `generated/framework/ios/Host`. Set the bridging header to `generated/framework/native-host/ErosionBridge.h`. Keep the existing `RustApp` value and scene declaration. Custom C callers now use `erosion_exchange` and `erosion_release`.
-4. Change Rust imports and matches from `erosion_ui::Event` to `erosion_ui::HostEvent`. Existing `Application` implementations and native factories continue to work. A single-screen counter can replace its adapter and export with `erosion_ui::erosion_app!(Model::default, update, view);` and remove the old adapter imports. Apps with lifecycle hooks can implement `erosion_ui::app::ErosionApp` and return an `AppAdapter` from their factory.
+1. In the app's Cargo.toml, pin `erosion-ui`, `erosion-native-host`, and `erosion-build` to the same new commit. Run `cargo update -p erosion-ui -p erosion-native-host -p erosion-build` and commit Cargo.lock. Preserve the Rust package name, Android application ID, iOS bundle ID, and app data keys so the installed app upgrades in place.
+2. Replace `study.mobile.StudyActivity` with `dev.erosion.host.ErosionActivity` in the Android manifest and in the component launched by `scripts/run-android.ps1`. When upgrading across the native host directory move, set the Java source directory in `android/app/build.gradle` to `framework/android/src` relative to the Erosion checkout. In both Android launch scripts, use the wrapper under `framework/android/` in that checkout. Keep the existing `rust.app` metadata. For custom JNI callers, the bridge class is `dev.erosion.host.ErosionBridge` and its shared library is `liberosion.so`.
+3. In the XcodeGen project, replace the individual framework Swift source entries with one source directory, `generated/framework/framework/ios/Host`. Set the bridging header to `generated/framework/native-host/ErosionBridge.h`. Keep the existing `RustApp` value and scene declaration. Custom C callers now use `erosion_exchange` and `erosion_release`.
+4. Change Rust imports and matches from `erosion_ui::Event` to `erosion_ui::HostEvent`. Existing `Application` implementations and native factories continue to work. A single-screen counter can replace its adapter and export with `erosion_ui::erosion_app!(Model::default, update, view);` and remove the old adapter imports. The starter and all three samples use the named form, `erosion_app!(name, constructor)`. Its constructor takes the storage directory and optional saved snapshot and returns an `ErosionApp`. Use the app name from the Android `rust.app` and iOS `RustApp` metadata. The macro supplies the adapter and native entry points.
 5. Remove the numeric first argument from `screen` and `widgets::screen`. For a page stack, replace the old route and presentation hooks with `fn navigation(&self) -> Navigation { self.nav.navigation() }`. Render `self.nav.current()` and use `push_with_transition` for an explicit transition. Store pending request IDs in the model and decide which operations continue when a page closes.
-6. For low-level controls, wrap canvas and map data in `Control::Canvas(canvas::Canvas { ... })` and `Control::Map(map::Map { ... })`. Move glyphs onto `MapPin` and circles into `Map::overlays`. Field Catch owns its AR scene payload and supplies its renderer through `Control::NativeSurface`. Set button icons on the button builder. Direct node readers can use `key()`, `control()`, and `style()`.
+6. For low-level controls, wrap canvas and map data in `Control::Canvas(canvas::Canvas { ... })` and `Control::Map(map::Map { ... })`. Move glyphs onto `MapPin` and circles into `Map::overlays`. In Erosion 0.2, migrate `Control::NativeSurface` renderers to a keyed [native plugin control](plugin-controls.md) with typed props, a factory, and a disposable mount. Field Catch keeps its AR plugin inside the app. Set button icons on the button builder. Direct node readers can use `key()`, `control()`, and `style()`.
 7. Run `cargo test --locked`, then run the app's Android and iOS scripts. Install over the existing app and check a previously saved setting on both platforms.

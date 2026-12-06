@@ -6,13 +6,18 @@ bash scripts/build-ios.sh
 xcrun simctl bootstatus "$1" -b
 stamp=$(date +%Y%m%d-%H%M%S)
 # Native control tests use @testable access to the UIKit renderers.
-xcodebuild -project ios/Gallery.xcodeproj -scheme Gallery -configuration Debug ENABLE_TESTABILITY=YES \
-  -destination "id=$1" -derivedDataPath build/ios/Gallery -parallel-testing-enabled NO \
+xcodebuild -project samples/gallery/ios/Gallery.xcodeproj -scheme Gallery -configuration Debug ENABLE_TESTABILITY=YES \
+  -destination "id=$1" -derivedDataPath samples/gallery/build/ios -parallel-testing-enabled NO \
   -only-testing:GalleryTests/CanvasPathTests/testFilledAndStrokedCurves \
   -only-testing:GalleryTests/MapControlTests \
-  -resultBundlePath "build/Controls-${stamp}.xcresult" test
-for scheme in Gallery FallingBlocks FieldCatch; do
-  xcodebuild -project "ios/$scheme.xcodeproj" -scheme "$scheme" -configuration Release \
-    -destination "id=$1" -derivedDataPath "build/ios/$scheme" -parallel-testing-enabled NO \
-    -resultBundlePath "build/${scheme}-${stamp}.xcresult" test
+  -resultBundlePath "samples/gallery/build/Controls-${stamp}.xcresult" test
+for sample in gallery falling-blocks field-catch; do
+  case "$sample" in
+    gallery) scheme=Gallery ;;
+    falling-blocks) scheme=FallingBlocks ;;
+    field-catch) scheme=FieldCatch ;;
+  esac
+  xcodebuild -project "samples/$sample/ios/$scheme.xcodeproj" -scheme "$scheme" -configuration Release \
+    -destination "id=$1" -derivedDataPath "samples/$sample/build/ios" -parallel-testing-enabled NO \
+    -resultBundlePath "samples/$sample/build/${scheme}-${stamp}.xcresult" test
 done

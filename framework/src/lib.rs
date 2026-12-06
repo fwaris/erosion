@@ -85,8 +85,6 @@ pub enum Control {
         children: Vec<Node>,
     },
     RtcVideo { local: bool },
-    /// An app-provided native view. The renderer interprets its own properties.
-    NativeSurface { renderer: &'static str, properties: serde_json::Value },
     Map(map::Map),
     Text {
         #[serde(skip_serializing_if = "std::ops::Not::not")]

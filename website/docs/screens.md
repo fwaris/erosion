@@ -12,7 +12,7 @@ Follow **Increment** through the starter. The button binds a press to `Msg::Incr
 
 ### Where messages come from
 
-For the counter, every change begins with a tap. Other screens can change while the user’s hands are off the phone. Gallery also needs to know when the OS finishes a clipboard request and when the user presses Back. It implements `ErosionApp` and registers an `AppAdapter::new(app)` in its native factory. The adapter keeps a `MountedView` for that app instance and dispatches each input once.
+For the counter, every change begins with a tap. Other screens can change while the user’s hands are off the phone. Gallery also needs to know when the OS finishes a clipboard request and when the user presses Back. It implements `ErosionApp` and registers its constructor with `erosion_app!("gallery", Gallery::open)`. The adapter keeps a `MountedView` for that app instance and dispatches each input once.
 
 | Input | Where it goes |
 | --- | --- |
@@ -145,9 +145,9 @@ let shapes = vec![
 
 Curve arguments give the control points first and the endpoint last. Use `line_to` for straight edges and `move_to` for another contour. Fills use the nonzero winding rule, so an inner contour drawn in the opposite direction makes a hole. Shapes paint in list order. Stroke widths use canvas units.
 
-## App-owned native surfaces
+## App-local native controls
 
-Field Catch projects its Rust match into a serializable AR scene. It emits a `Control::NativeSurface` with the renderer name `catch-field`, a key for the mounted instance, and its scene as JSON properties. The native host creates the view and delivers updated properties on each render. Field Catch implements the renderer in its Android activity and its iOS scene extension. The game owns camera sharing, the ball trajectory, and cleanup when the surface leaves the window.
+Field Catch projects the same match into its map and an app-local typed AR control. The control contract lives in `samples/field-catch/plugins/field-catch-ar`. Its native mounts own tracking and rendering. The app configures their factories with its camera-sharing service and keeps ownership of the peer connection.
 
 ## Where a new feature belongs
 

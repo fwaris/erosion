@@ -11,7 +11,11 @@ crate-type = ["rlib", "staticlib"]
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 erosion-native-host = { path = "../../native-host" }
 
+[package.metadata.erosion]
+plugins = ["field-catch-ar"]
+
 [dependencies]
+field-catch-ar = { path = "plugins/field-catch-ar" }
 bip39 = { version = "=2.2.2", default-features = false }
 erosion-ui = { path = "../../framework" }
 serde = { version = "=1.0.229", features = ["derive"] }

@@ -128,13 +128,15 @@ Run `cargo test --locked -p sample-field-catch` for scoring and GPS rules. The F
 
 On November 21, 2026 the Android API 35 emulator and iOS 26.5 simulator passed that round-trip test over direct WebRTC using local signaling. The workspace Rust tests and local signaling test also passed.
 
+To exercise AR mount disposal on an iPhone in a paired Field, run the cross-device join test with `TEST_RUNNER_FIELD_CATCH_PLAY=1` and `TEST_RUNNER_FIELD_CATCH_AR_REENTRY=1`. Leave the Android kicker on the aiming screen. The test uses a simulated location, opens AR twice, toggles sharing, backgrounds the second visit, and returns to the map. Visible alignment and distance still require moving a physical camera in a well-lit space.
+
 For hardware acceptance, check two-way audio/video, tilt calibration, denial and withdrawal of location permission, outdoor catch detection and a full six-turn match across Wi-Fi and cellular using a direct connection.
 
 ## AR during the checkpoint
 
 After **Ready to catch**, tap **View in AR**. Hold the phone upright and turn toward the edge arrow to find the resting ball. As your partner kicks, follow the ball with the camera. A flag and catch ring appear at touchdown. **Back to map** keeps the current turn. AR placement requires a fresh precise location, a reliable heading and camera tracking.
 
-To check Android camera teardown on an ARCore phone, build the debug and test APKs with the Gradle tasks `:fieldCatch:assembleDebug` and `:fieldCatch:assembleDebugAndroidTest` and the flag `-ParCameraTest`. Install both APKs and allow camera access in Field Catch. Run `adb shell am instrument -w com.erosion.fieldcatch.test/com.erosion.fieldcatch.ArCameraProbe`. The check opens the rear camera three times, draws and clears a projected landing flag, and verifies that each exit releases the Filament camera renderable. The check also verifies horizontal plane detection is enabled and the Sceneform plane mesh renderer is disabled. It runs locally without a peer.
+To check Android camera teardown on an ARCore phone, build the debug and test APKs with the Gradle tasks `:app:assembleDebug` and `:app:assembleDebugAndroidTest` and the flag `-ParCameraTest`. Install both APKs and allow camera access in Field Catch. Run `adb shell am instrument -w com.erosion.fieldcatch.test/com.erosion.fieldcatch.ArCameraProbe`. The check opens the rear camera three times, draws and clears a projected landing flag, and verifies that each exit releases the Filament camera renderable. The check also verifies horizontal plane detection is enabled and the Sceneform plane mesh renderer is disabled. It runs locally without a peer.
 
 ### Earlier two-ball checkpoint verification
 

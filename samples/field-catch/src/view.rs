@@ -74,6 +74,13 @@ impl Model {
                         if let Some(instruction) = self.game.status() {
                             text("game", instruction, Role::Body).padding(4);
                         }
+                        if self.throwing() && matches!(self.game.turn(), Some(Turn::Preparing(_))) {
+                            column("kicker-wait").padding((12, 8)).rounded(8)
+                                .background(SurfaceColor { light: "#FFE5A6", dark: "#514328" }) {
+                                text("kicker-wait-title", "You’re the kicker", Role::Title);
+                                text("kicker-wait-detail", "You can aim once your partner taps “Ready to catch”.", Role::Body);
+                            }
+                        }
                         if self.throwing() && matches!(self.game.turn(), Some(Turn::Aiming { .. })) {
                             text("aim", joystick::readout(self.bearing, self.power), Role::Accent).padding(4);
                         }

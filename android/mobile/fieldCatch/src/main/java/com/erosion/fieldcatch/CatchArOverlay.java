@@ -16,7 +16,7 @@ final class CatchArOverlay extends View {
     private final Path fill = new Path(), edge = new Path();
     private final Path pole = new Path(), pennant = new Path();
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private float ballX, ballY, ballRadius;
+    private float ballX, ballY, ballRadius, beaconRadius;
     private boolean ballOffScreen;
     private final float density;
 
@@ -27,20 +27,22 @@ final class CatchArOverlay extends View {
 
     boolean hasBallInView() { return ballRadius > 0 && !ballOffScreen; }
 
-    void setBall(float x, float y, boolean landed, boolean offScreen) {
+    void setBall(float x, float y, float radius, float landingRadius, boolean offScreen) {
         if (ballRadius == 0 || ballOffScreen != offScreen) {
             setContentDescription(offScreen ? "Ball outside the camera view" : "Ball in view");
         }
         ballOffScreen = offScreen;
         ballX = x;
         ballY = y;
-        ballRadius = (offScreen ? 10 : landed ? 22 : 13) * density;
+        ballRadius = radius;
+        beaconRadius = landingRadius;
         invalidate();
     }
 
     void hideBall() {
         if (ballRadius == 0) return;
         ballRadius = 0;
+        beaconRadius = 0;
         setContentDescription(null);
         invalidate();
     }
@@ -137,6 +139,14 @@ final class CatchArOverlay extends View {
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setColor(0xd650f1b2);
         canvas.drawPath(edge, paint);
+        if (beaconRadius > 0) {
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(0x582c85ff);
+            canvas.drawCircle(x, y, beaconRadius, paint);
+            paint.setColor(0x5089c9ff);
+            canvas.drawCircle(x - beaconRadius * 0.28f, y - beaconRadius * 0.32f, beaconRadius * 0.26f, paint);
+        }
+        paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(2 * density);
         paint.setColor(0xfffaf4e7);
         canvas.drawPath(pole, paint);
@@ -161,7 +171,7 @@ final class CatchArOverlay extends View {
         paint.setColor(0xffffc77d);
         canvas.drawCircle(x - radius * 0.28f, y - radius * 0.32f, radius * 0.28f, paint);
         paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(density * 1.5f);
+        paint.setStrokeWidth(Math.min(density * 1.5f, radius * 0.12f));
         paint.setColor(0xfffff1db);
         canvas.drawCircle(x, y, radius, paint);
     }

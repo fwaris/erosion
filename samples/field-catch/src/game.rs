@@ -302,13 +302,12 @@ impl Match {
         use PreparationReason::*;
         Some(match self.turn() {
             Some(Turn::Preparing(reason)) => match reason {
-                MatchStarted => "Waiting for the catcher to get ready.",
-                NextTurnAfter(_) => return None,
+                MatchStarted | NextTurnAfter(_) => return None,
                 RetryingAfter(RetryReason::CatchCancelled) => {
-                    "Catch cancelled. Choose a spot and ready up again."
+                    "Catch cancelled. This turn will be replayed."
                 }
                 RetryingAfter(RetryReason::PlayInterrupted) => {
-                    "Interrupted turn. Choose a spot to resume."
+                    "Play was interrupted. This turn will be replayed."
                 }
                 RetryingAfter(RetryReason::NoUsableGpsDuringCatchWindow) => {
                     "Turn void: GPS unavailable."

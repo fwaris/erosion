@@ -1321,6 +1321,7 @@ mod ar_tests {
             }
             let rest = surface(&app);
             assert_eq!(rest["phase"], "aim");
+            assert!(rest.get("landing_beacon_radius_m").is_none());
             assert!(rest.get("landing").is_none());
             assert_eq!(rest["ball"][1], 0.);
             app.game = game::step_match(
@@ -1337,6 +1338,8 @@ mod ar_tests {
             app.now = 600;
             let flying = surface(&app);
             assert_eq!(flying["phase"], "flight");
+            assert_eq!(flying["ball_radius_m"], rest["ball_radius_m"]);
+            assert!(flying.get("landing_beacon_radius_m").is_none());
             assert!(flying.get("landing").is_none());
             assert!(flying["ball"][1].as_f64().unwrap() > 0.);
             assert_ne!(flying["next_ball"], flying["ball"]);
@@ -1353,7 +1356,10 @@ mod ar_tests {
             assert_eq!(later["flight_path"]["elapsed_ms"], 750);
             assert_eq!(later["flight_path"]["points"], path["points"]);
             app.game = game::step_match(app.game, MatchEvent::ClockAdvanced, 10_100);
-            assert_eq!(surface(&app)["phase"], "landed");
+            let landed = surface(&app);
+            assert_eq!(landed["phase"], "landed");
+            assert_eq!(landed["ball_radius_m"], flying["ball_radius_m"]);
+            assert!(landed["landing_beacon_radius_m"].as_f64().unwrap() > landed["ball_radius_m"].as_f64().unwrap());
             assert!(surface(&app)["landing"].is_array());
             assert!(surface(&app).get("flight_path").is_none());
             let before = serde_json::to_value(&app.game).unwrap();

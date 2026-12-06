@@ -9,6 +9,7 @@ final class CatchArView: UIView {
   private let hint = UILabel()
   private let arrow = UILabel()
   private let ball = SCNNode(geometry: SCNSphere(radius: 0.35))
+  private let beacon = SCNNode(geometry: SCNSphere(radius: 1))
   private let ring = SCNNode()
   private var surface: ARSCNView?
   private var ticker: CADisplayLink?
@@ -44,6 +45,15 @@ final class CatchArView: UIView {
     arrow.isHidden = true
     ball.geometry?.firstMaterial?.diffuse.contents = UIColor.systemOrange
     ball.geometry?.firstMaterial?.lightingModel = .blinn
+    let material = SCNMaterial()
+    material.diffuse.contents = UIColor.systemBlue
+    material.transparency = 0.35
+    material.lightingModel = .constant
+    material.writesToDepthBuffer = false
+    material.isDoubleSided = true
+    beacon.geometry?.materials = [material]
+    beacon.renderingOrder = 1
+    ball.addChildNode(beacon)
   }
   required init?(coder: NSCoder) { fatalError() }
   override func layoutSubviews() {
@@ -57,7 +67,10 @@ final class CatchArView: UIView {
     shareView = nextShare
     data = node
     sampleTime = CACurrentMediaTime()
-    ball.simdScale = SIMD3(repeating: Float(node["ball_scale"] as? Double ?? 1))
+    (ball.geometry as? SCNSphere)?.radius = node["ball_radius_m"] as? CGFloat ?? 0.35
+    let radius = node["landing_beacon_radius_m"] as? Double
+    beacon.isHidden = radius == nil
+    if let radius { beacon.simdScale = SIMD3(repeating: Float(radius)) }
   }
   override func didMoveToWindow() {
     super.didMoveToWindow()
@@ -150,7 +163,7 @@ final class CatchArView: UIView {
       let fraction = Float(min(1, (CACurrentMediaTime() - sampleTime) * 1000 / duration))
       offset += (SIMD3(Float(next[0]), Float(next[1]), Float(next[2])) - offset) * fraction
     }
-    ball.simdPosition = base + SIMD3(offset.x, offset.y + 0.35 * ball.simdScale.x, -offset.z)
+    ball.simdPosition = base + SIMD3(offset.x, offset.y + Float((ball.geometry as? SCNSphere)?.radius ?? 0.35), -offset.z)
     let target = data["landing"] as? [Double]
     let landed = target?.count == 2
     if let target, landed { ring.simdPosition = base + SIMD3(Float(target[0]), 0.05, -Float(target[1])) }

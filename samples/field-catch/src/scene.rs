@@ -82,7 +82,6 @@ pub(super) fn field_scene(model: &Model, field: game::Field) -> FieldScene {
         });
     }
 
-    let remaining = model.game.remaining(model.game_clock());
     let ar = model
         .location
         .fix()
@@ -105,12 +104,8 @@ pub(super) fn field_scene(model: &Model, field: game::Field) -> FieldScene {
                 sample_ms: 80,
                 flight_path: ar_flight_path(model, field),
                 share_view: model.share_ar,
-                ball_scale: if landing.is_some() {
-                    1. + 2.
-                        * (game::WINDOW_MS.saturating_sub(remaining) as f64 / 600.).clamp(0., 1.)
-                } else {
-                    1.
-                },
+                ball_radius_m: 0.35,
+                landing_beacon_radius_m: landing.map(|_| 2.0),
                 landing: landing.map(|p| game::offsets(anchor, p)),
                 observer: game::offsets(anchor, fix.point),
                 latitude: fix.point.latitude,

@@ -9,7 +9,9 @@ pub struct ArField {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub flight_path: Option<ArFlightPath>,
     pub share_view: bool,
-    pub ball_scale: f64,
+    pub ball_radius_m: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub landing_beacon_radius_m: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub landing: Option<[f64; 2]>,
     pub observer: [f64; 2],

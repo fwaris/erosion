@@ -297,7 +297,7 @@ final class CatchArView extends FrameLayout implements SensorEventListener {
     }
     private Vector3 ballTarget() {
         JSONArray p = data.optJSONArray("ball");
-        float scale = (float)data.optDouble("ball_scale", 1);
+        double radius = data.optDouble("ball_radius_m", 0.35);
         double east=p.optDouble(0), up=p.optDouble(1), north=p.optDouble(2);
         if (flightPoints != null && flightPoints.length() >= 2) {
             long elapsed = Math.max(0, Math.min(flightDurationMs,
@@ -312,7 +312,7 @@ final class CatchArView extends FrameLayout implements SensorEventListener {
             up = lerp(from, to, 1, fraction);
             north = lerp(from, to, 2, fraction);
         }
-        return world(east, up + 0.35 * scale, north);
+        return world(east, up + radius, north);
     }
     private static double lerp(JSONArray from, JSONArray to, int axis, double fraction) {
         double origin = from.optDouble(axis);
@@ -336,7 +336,10 @@ final class CatchArView extends FrameLayout implements SensorEventListener {
         }
         arrow.setVisibility(visible ? INVISIBLE : VISIBLE);
         if (visible) {
-            overlay.setBall(screenX, screenY, landed, false);
+            float pixelsPerMetre = projection[5] * height / (2 * -local[2]);
+            float ballRadius = pixelsPerMetre * (float)data.optDouble("ball_radius_m", 0.35);
+            float beaconRadius = pixelsPerMetre * (float)data.optDouble("landing_beacon_radius_m", 0);
+            overlay.setBall(screenX, screenY, ballRadius, beaconRadius, false);
             return null;
         }
         // A ball behind the camera requires a turn, even when its lateral
@@ -353,7 +356,7 @@ final class CatchArView extends FrameLayout implements SensorEventListener {
         if (flying) {
             double markerDistance = Math.max(0, distance - dp(30));
             overlay.setBall((float)(width / 2 + markerDistance * x),
-                (float)(height / 2 + markerDistance * y), false, true);
+                (float)(height / 2 + markerDistance * y), dp(10), 0, true);
         } else {
             overlay.hideBall();
         }

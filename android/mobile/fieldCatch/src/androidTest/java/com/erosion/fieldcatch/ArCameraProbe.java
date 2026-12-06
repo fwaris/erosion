@@ -21,20 +21,28 @@ public final class ArCameraProbe extends Instrumentation {
         for (int i = 0; i < view.getChildCount(); i++) {
             if (!(view.getChildAt(i) instanceof CatchArOverlay)) continue;
             CatchArOverlay overlay = (CatchArOverlay)view.getChildAt(i);
+            float unit = overlay.getWidth() / 240f;
             if (show) {
                 float[] projection = new float[16];
                 projection[0] = projection[5] = 1;
+                overlay.setBall(overlay.getWidth() / 2f, overlay.getHeight() / 2f, 2 * unit, 24 * unit, false);
                 overlay.setLanding(new Vector3(0, -1, -3), 1, Pose.IDENTITY, projection);
             } else {
                 overlay.clearLanding();
+                overlay.setBall(overlay.getWidth() / 2f, overlay.getHeight() / 2f, 2 * unit, 0, false);
             }
             Bitmap frame = Bitmap.createBitmap(240, 240, Bitmap.Config.ARGB_8888);
             try {
                 overlay.drawInto(new Canvas(frame), 240, 240);
                 int[] pixels = new int[240 * 240];
                 frame.getPixels(pixels, 0, 240, 0, 0, 240, 240);
-                for (int color : pixels) if (color == 0xffef4538) return true;
-                return false;
+                boolean flag = false;
+                for (int color : pixels) if (color == 0xffef4538) flag = true;
+                int shell = frame.getPixel(138, 120);
+                boolean translucentBlue = android.graphics.Color.blue(shell) > android.graphics.Color.red(shell)
+                    && android.graphics.Color.alpha(shell) > 0 && android.graphics.Color.alpha(shell) < 255;
+                if (translucentBlue != show) throw new AssertionError("Unexpected landing beacon visibility");
+                return flag;
             } finally {
                 frame.recycle();
             }

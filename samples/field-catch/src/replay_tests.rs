@@ -291,6 +291,21 @@ fn dragging_the_puck_patches_only_the_readout_puck_and_aim_marker() {
 }
 
 #[test]
+fn kicker_wait_banner_follows_catcher_readiness() {
+    let (mut kicker, mut catcher) = peers();
+    let waiting = |player: &Model| json!(player.screen()).to_string().contains("\"kicker-wait\"");
+    assert!(waiting(&kicker));
+    assert!(!waiting(&catcher));
+    kicker.apply_player(Player::Guest, ready(100));
+    deliver(&mut kicker, &mut catcher);
+    assert!(!waiting(&kicker));
+    kicker.apply_player(Player::Guest, Action::CancelCatch);
+    deliver(&mut kicker, &mut catcher);
+    assert!(waiting(&kicker));
+    assert!(!waiting(&catcher));
+}
+
+#[test]
 fn catcher_only_sees_landing_after_contact() {
     let (mut h, mut g) = peers();
     h.apply_player(Player::Guest, ready(100));

@@ -331,6 +331,9 @@ fn terms_screen(entry: Entry) -> ViewScreen<Msg> {
             scroll("terms-scroll").flexible() {
                 column("terms-copy").padding(12) {
                     text("terms-version", format!("Effective {TERMS_VERSION}"), Role::Secondary);
+                    if cfg!(target_os = "android") {
+                        text("ar-services", "The Android AR view uses Google Play Services for AR (ARCore). Google processes service data under the Google Privacy Policy: https://policies.google.com/privacy", Role::Body).padding(4);
+                    }
                     for (i, line) in include_str!("../EULA.md").lines().filter(|line| !line.is_empty()).enumerate() {
                         let (label, role) = match line.strip_prefix("## ") {
                             Some(heading) => (heading, Role::Title),
